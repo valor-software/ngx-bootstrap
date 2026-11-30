@@ -148,11 +148,7 @@ export class BsModalService {
       .attach(ModalContainerComponent)
       .to('body');
     bsModalRef.hide = () => modalContainerRef.instance?.hide();
-    bsModalRef.setClass = (newClass: string) => {
-      if (modalContainerRef.instance) {
-        modalContainerRef.instance.config.class = newClass;
-      }
-    };
+    bsModalRef.setClass = (newClass: string) => modalContainerRef.instance?.setClass(newClass);
 
     bsModalRef.onHidden = new EventEmitter<unknown>();
     bsModalRef.onHide = new EventEmitter<unknown>();
