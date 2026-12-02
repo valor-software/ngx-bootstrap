@@ -19,6 +19,9 @@ export interface CalendarCellViewModel {
   isDisabled?: boolean;
   isHovered?: boolean;
   isSelected?: boolean;
+  isInRange?: boolean;
+  isSelectionStart?: boolean;
+  isSelectionEnd?: boolean;
 }
 
 /** *************** */
@@ -26,9 +29,6 @@ export interface CalendarCellViewModel {
 export interface DayViewModel extends CalendarCellViewModel {
   isOtherMonthHovered?: boolean;
   isOtherMonth?: boolean;
-  isInRange?: boolean;
-  isSelectionStart?: boolean;
-  isSelectionEnd?: boolean;
   isToday?: boolean;
   customClasses?: string;
   tooltipText?: string;

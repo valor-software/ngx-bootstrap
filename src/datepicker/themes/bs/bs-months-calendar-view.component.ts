@@ -33,7 +33,10 @@ import { BsCalendarLayoutComponent } from './bs-calendar-layout.component';
                   (mouseleave)="hoverMonth(month, false)"
                   [class.disabled]="month.isDisabled"
                   [class.is-highlighted]="month.isHovered">
-                  <span [class.selected]="month.isSelected">{{ month.label }}</span>
+                  <span [class.selected]="month.isSelected"
+                    [class.in-range]="month.isInRange"
+                    [class.select-start]="month.isSelectionStart"
+                    [class.select-end]="month.isSelectionEnd">{{ month.label }}</span>
                 </td>
               }
             </tr>
