@@ -31,7 +31,9 @@ export function getBoundaries(
     // Handle other cases based on DOM element used as boundaries
     let boundariesNode;
     if (boundariesElement === 'scrollParent') {
-      boundariesNode = getScrollParent(getParentNode(host));
+      // the scroll parent of the target is the one that clips it: a target attached to body
+      // is not clipped by the scroll parent of its host
+      boundariesNode = getScrollParent(getParentNode(target));
       if (boundariesNode.nodeName === 'BODY') {
         boundariesNode = target.ownerDocument.documentElement;
       }
