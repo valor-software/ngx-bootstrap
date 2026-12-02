@@ -1,210 +1,74 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
-test.describe('Issue #823: Tab ordering with ngIf/dynamic directives', () => {
+// every demo is rendered twice: in the visible Overview tab and in the hidden Examples tab
+const overviewDemo = (page: Page, demoSelector: string) => page.locator(`tab[heading="Overview"] ${demoSelector}`);
+
+test.describe('Tabs demo page: order, selection and keyboard', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.click('text=Tabs');
+    // relative to baseURL, which already ends with /ngx-bootstrap/
+    await page.goto('components/tabs');
   });
 
-  test('should display tabs in correct order regardless of creation order', async ({ page }) => {
-    // Wait for tabs to load
-    await page.waitForSelector('.nav-tabs');
-    
-    // Check that tabs exist and are in some order
-    const tabs = page.locator('.nav-item');
-    const tabCount = await tabs.count();
+  test.describe('Basic demo', () => {
+    test('renders tab headings in template order with the first tab selected', async ({ page }) => {
+      const demo = overviewDemo(page, 'demo-tabs-basic');
+      const tabLinks = demo.getByRole('tab');
 
-    expect(tabCount).toBeGreaterThan(0);
+      await expect(tabLinks).toHaveText(['Basic title', 'Basic Title 1', 'Basic Title 2']);
+      await expect(tabLinks.nth(0)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabLinks.nth(1)).toHaveAttribute('aria-selected', 'false');
+      await expect(tabLinks.nth(2)).toHaveAttribute('aria-selected', 'false');
+      await expect(demo.locator('tab.active')).toHaveText('Basic content');
+    });
 
-    // Tabs should be visible and clickable
-    expect(await tabs.first().isVisible()).toBe(true);
+    test('clicking a tab selects it, deselects the previous one and shows its content', async ({ page }) => {
+      const demo = overviewDemo(page, 'demo-tabs-basic');
+      const tabLinks = demo.getByRole('tab');
 
-    // Should be able to click on tabs
-    await tabs.first().click();
+      await tabLinks.nth(1).click();
 
-    // Active tab should have active class
-    const activeTab = page.locator('.nav-item.active, .nav-link.active');
-    expect(await activeTab.count()).toBeGreaterThan(0);
-  });
+      await expect(tabLinks.nth(1)).toHaveClass(/\bactive\b/);
+      await expect(tabLinks.nth(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabLinks.nth(0)).not.toHaveClass(/\bactive\b/);
+      await expect(tabLinks.nth(0)).toHaveAttribute('aria-selected', 'false');
+      await expect(demo.locator('.nav-link.active')).toHaveCount(1);
+      await expect(demo.locator('tab.active')).toHaveText('Basic content 1');
+    });
 
-  test('should maintain tab functionality with ordered tabs', async ({ page }) => {
-    // Test that tab ordering doesn't break basic functionality
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabs = page.locator('.nav-link');
-    const tabCount = await tabs.count();
-    
-    if (tabCount >= 2) {
-      // Click first tab
-      await tabs.first().click();
-      expect(await tabs.first().getAttribute('class')).toContain('active');
-      
-      // Click second tab
-      await tabs.nth(1).click();
-      expect(await tabs.nth(1).getAttribute('class')).toContain('active');
-      
-      // First tab should no longer be active
-      expect(await tabs.first().getAttribute('class')).not.toContain('active');
-    }
-  });
+    test('right and left arrow keys move focus between tab headings', async ({ page }) => {
+      const tabLinks = overviewDemo(page, 'demo-tabs-basic').getByRole('tab');
 
-  test('should handle dynamic tab addition and removal', async ({ page }) => {
-    // Test dynamic behavior that tabOrder should help with
-    await page.waitForSelector('.nav-tabs');
-    
-    const initialTabCount = await page.locator('.nav-item').count();
-    
-    // Look for any buttons that might add/remove tabs dynamically
-    const addButtons = page.locator('button:has-text("Add"), button:has-text("New Tab")');
-    const removeButtons = page.locator('button:has-text("Remove"), .bs-remove-tab');
-    
-    // If there are dynamic controls, test them
-    if (await addButtons.count() > 0) {
-      await addButtons.first().click();
-      
-      // Tab count might change
-      const newTabCount = await page.locator('.nav-item').count();
-      expect(newTabCount).toBeGreaterThanOrEqual(initialTabCount);
-    }
-    
-    // Test removable tabs if they exist
-    if (await removeButtons.count() > 0) {
-      expect(await removeButtons.first().isVisible()).toBe(true);
-    }
-  });
-
-  test('should preserve tab content when ordering changes', async ({ page }) => {
-    // Ensure tab content is preserved with ordering
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabs = page.locator('.nav-link');
-    const tabContent = page.locator('.tab-content, .tab-pane');
-
-    expect(await tabs.count()).toBeGreaterThan(0);
-    expect(await tabContent.count()).toBeGreaterThan(0);
-
-    // Click on different tabs and verify content shows
-    for (let i = 0; i < Math.min(await tabs.count(), 3); i++) {
-      await tabs.nth(i).click();
-
-      // Content should be visible
-      expect(await tabContent.first().isVisible()).toBe(true);
-    }
-  });
-
-  test('should handle conditional tabs with ngIf-like behavior', async ({ page }) => {
-    // Simulate the ngIf scenario from the issue
-    await page.waitForSelector('.nav-tabs');
-    
-    // Check if there are any conditional/dynamic elements
-    const conditionalElements = page.locator('[*ngIf], [ng-if], .conditional-tab');
-    
-    // Basic functionality should work even with conditional rendering
-    const tabs = page.locator('.nav-link');
-    expect(await tabs.count()).toBeGreaterThan(0);
-
-    // Should be able to navigate between tabs
-    await tabs.first().click();
-
-    // Tab should become active
-    const activeClass = await tabs.first().getAttribute('class');
-    expect(activeClass).toContain('active');
-  });
-
-  test('should maintain accessibility with ordered tabs', async ({ page }) => {
-    // Test that tab ordering doesn't break accessibility
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabs = page.locator('.nav-link');
-
-    expect(await tabs.count()).toBeGreaterThan(0);
-
-    // Check for proper ARIA attributes
-    const firstTab = tabs.first();
-
-    // Should have proper role
-    const role = await firstTab.getAttribute('role');
-    expect(role).toBe('tab');
-
-    // Should have aria-selected
-    const ariaSelected = await firstTab.getAttribute('aria-selected');
-    expect(ariaSelected).toBeTruthy();
-
-    // Should be focusable
-    await firstTab.focus();
-    const focusedElement = page.locator(':focus');
-    expect(await focusedElement.count()).toBe(1);
-  });
-
-  test('should handle keyboard navigation with ordered tabs', async ({ page }) => {
-    // Test keyboard navigation works with tab ordering
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabs = page.locator('.nav-link');
-    
-    if (await tabs.count() >= 2) {
-      // Focus first tab
-      await tabs.first().focus();
-      
-      // Use arrow keys to navigate
+      await tabLinks.nth(0).focus();
       await page.keyboard.press('ArrowRight');
-      
-      // Should move focus (implementation may vary)
-      const focusedElement = page.locator(':focus');
-      expect(await focusedElement.count()).toBe(1);
-      
-      // Test Tab key navigation
-      await page.keyboard.press('Tab');
-      
-      // Focus should move to next element
-      expect(await focusedElement.count()).toBe(1);
-    }
+      await expect(tabLinks.nth(1)).toBeFocused();
+
+      await page.keyboard.press('ArrowLeft');
+      await expect(tabLinks.nth(0)).toBeFocused();
+    });
   });
 
-  test('should handle edge cases for tab ordering', async ({ page }) => {
-    // Test edge cases that might occur with tab ordering
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabs = page.locator('.nav-item');
-    const initialCount = await tabs.count();
-    
-    // Rapid clicking shouldn't break ordering
-    if (initialCount >= 2) {
-      await tabs.first().click();
-      await tabs.nth(1).click();
-      await tabs.first().click();
-      
-      // Should still work correctly
-      expect(await tabs.count()).toBe(initialCount);
-    }
-    
-    // Page refresh should maintain consistent ordering
-    await page.reload();
-    await page.waitForSelector('.nav-tabs');
-    
-    const tabsAfterReload = page.locator('.nav-item');
-    expect(await tabsAfterReload.count()).toBe(initialCount);
-  });
+  test.describe('Dynamic demo', () => {
+    const initialHeadings = ['Static title', 'Dynamic Title 1', 'Dynamic Title 2', 'Dynamic Title 3'];
 
-  test('should support tab ordering in different layouts', async ({ page }) => {
-    // Test that tab ordering works in different tab layouts
-    await page.waitForSelector('.nav-tabs');
-    
-    // Look for different tab styles/layouts
-    const verticalTabs = page.locator('.nav-tabs.flex-column, .nav-pills.flex-column');
-    const justifiedTabs = page.locator('.nav-justified');
-    const pillTabs = page.locator('.nav-pills');
-    
-    // Test basic functionality regardless of layout
-    const anyTabs = page.locator('.nav-link');
+    test('a tab added at runtime is appended after the existing ones', async ({ page }) => {
+      const demo = overviewDemo(page, 'demo-tabs-dynamic');
+      const tabLinks = demo.getByRole('tab');
+      await expect(tabLinks).toContainText(initialHeadings);
 
-    expect(await anyTabs.count()).toBeGreaterThan(0);
+      await demo.getByRole('button', { name: 'Add new tab' }).click();
 
-    // Should work in any layout
-    await anyTabs.first().click();
+      await expect(tabLinks).toContainText([...initialHeadings, 'Dynamic Title 4']);
+    });
 
-    // Should have active state
-    const activeTab = page.locator('.nav-link.active');
-    expect(await activeTab.count()).toBe(1);
+    test('removing a removable tab keeps the remaining ones in order', async ({ page }) => {
+      const demo = overviewDemo(page, 'demo-tabs-dynamic');
+      const tabLinks = demo.getByRole('tab');
+      await expect(tabLinks).toContainText(initialHeadings);
+
+      await tabLinks.filter({ hasText: 'Dynamic Title 3' }).locator('.bs-remove-tab').click();
+
+      await expect(tabLinks).toContainText(['Static title', 'Dynamic Title 1', 'Dynamic Title 2']);
+      await expect(demo.locator('tab')).toHaveCount(3);
+    });
   });
 });
