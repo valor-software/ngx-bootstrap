@@ -62,6 +62,21 @@ describe('positionElements when nothing changed since the previous pass', () => 
     expect(records.map((record) => `${record.type}:${record.attributeName}`)).toEqual([]);
   });
 
+  it('does not mutate the DOM with an auto placement, whose class is rewritten from the resolved side', () => {
+    target.className = 'popover in popover-top bs-popover-top top mb-2';
+    // the first pass resolves the side, the second moves the margin class to the end
+    positionElements(host, target, 'auto', false, adaptive);
+    positionElements(host, target, 'auto', false, adaptive);
+    positionElements(host, target, 'auto', false, adaptive);
+    const settledClass = target.className;
+
+    const records = mutationsDuring(() => positionElements(host, target, 'auto', false, adaptive));
+
+    expect(records.map((record) => `${record.type}:${record.attributeName}`)).toEqual([]);
+    expect(target.className).toBe(settledClass);
+    expect(settledClass.split(' ')).toEqual(expect.arrayContaining(['popover', 'in', 'popover-auto']));
+  });
+
   it('still moves the popup when its host moves', () => {
     settle(fixed);
     const before = target.style.transform;
