@@ -33,6 +33,9 @@ export function updateContainerClass(data: Data, renderer?: Renderer2): void {
     }
   }
   containerClass = containerClass.replace(/left|right|top|bottom|end|start/g, `${dataPlacement.split(' ')[0]}`);
+  // Removing the margin class above leaves its separator behind and the margin is appended again,
+  // so without this the class grew by one space on every pass and never settled.
+  containerClass = containerClass.replace(/\s+/g, ' ').trim();
 
   if (renderer) {
     renderer.setAttribute(target, 'class', containerClass);
