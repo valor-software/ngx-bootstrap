@@ -3,7 +3,7 @@ import {
   MonthsCalendarViewModel,
   CalendarCellViewModel
 } from '../models';
-import { isDisabledDate, isEnabledDate, isMonthDisabled, isYearDisabled } from '../utils/bs-calendar-utils';
+import { getCellRangeFlags, isDisabledDate, isEnabledDate, isMonthDisabled, isYearDisabled } from '../utils/bs-calendar-utils';
 
 export interface FlagMonthCalendarOptions {
   isDisabled: boolean;
@@ -44,7 +44,8 @@ export function flagMonthsCalendar(
         const newMonth = Object.assign(/*{},*/ month, {
           isHovered,
           isDisabled,
-          isSelected
+          isSelected,
+          ...getCellRangeFlags(month.date, options.selectedRange, 'month')
         });
         if (
           month.isHovered !== newMonth.isHovered ||
