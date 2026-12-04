@@ -353,6 +353,51 @@
           }
         }
       }
+
+      /* range band of the month and year views: drawn behind the cells, from the start cell to the end cell */
+      &.months,
+      &.years {
+        td {
+          span.in-range {
+            position: relative;
+
+            &:before {
+              top: 0;
+              bottom: 0;
+              right: 0;
+              background: $highlighted;
+            }
+
+            &.select-end:before {
+              right: 50%;
+            }
+          }
+
+          &:first-child span.in-range:before {
+            left: 0;
+            border-radius: 15px 0 0 15px;
+          }
+
+          &:last-child span.in-range:before {
+            border-radius: 0 15px 15px 0;
+          }
+        }
+      }
+
+      &.months td:not(:first-child) span.in-range:before {
+        left: -15px;
+      }
+
+      &.years td {
+        span.in-range:before {
+          top: 8px;
+          bottom: 8px;
+        }
+
+        &:not(:first-child) span.in-range:before {
+          left: -100%;
+        }
+      }
     }
   }
 
