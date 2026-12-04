@@ -1,4 +1,25 @@
 
+## [22.1.0](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.0...v22.1.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* avoid NG0956 by tracking `@for` collections by stable keys ([#6829](https://github.com/valor-software/ngx-bootstrap/issues/6829)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **chronos:** keep startOf/endOf inside the unit across DST transitions ([#6844](https://github.com/valor-software/ngx-bootstrap/issues/6844)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **chronos:** strip RFC 2822 comments in linear time (CVE-2022-31129) ([#6847](https://github.com/valor-software/ngx-bootstrap/issues/6847)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **datepicker:** style the selected range in month and year views ([#6853](https://github.com/valor-software/ngx-bootstrap/issues/6853)) ([8439bb2](https://github.com/valor-software/ngx-bootstrap/commit/8439bb20))
+* **modal:** re-render the dialog when BsModalRef.setClass is called ([#6851](https://github.com/valor-software/ngx-bootstrap/issues/6851)) ([a88d03e](https://github.com/valor-software/ngx-bootstrap/commit/a88d03e4))
+* **popover:** apply placement assigned by the component loader ([#6846](https://github.com/valor-software/ngx-bootstrap/issues/6846)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **popover:** name placement classes after the side only ([#6849](https://github.com/valor-software/ngx-bootstrap/issues/6849)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **popover:** render the id that aria-describedby refers to ([#6848](https://github.com/valor-software/ngx-bootstrap/issues/6848)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **positioning:** bound a popup by its own scroll parent, not its host's ([#6852](https://github.com/valor-software/ngx-bootstrap/issues/6852)) ([a3a66b0](https://github.com/valor-software/ngx-bootstrap/commit/a3a66b01))
+
+
+### Features
+
+* **timepicker:** add inputmode="numeric" to time inputs ([#6845](https://github.com/valor-software/ngx-bootstrap/issues/6845)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+
+
 ## [21.2.0](https://github.com/valor-software/ngx-bootstrap/compare/v21.0.1...v21.2.0) (2025-04-13)
 
 ### BREAKING CHANGES
