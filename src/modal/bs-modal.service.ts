@@ -21,6 +21,7 @@ import {
 } from './modal-options.class';
 import { BsModalRef } from './bs-modal-ref.service';
 import { document } from 'ngx-bootstrap/utils';
+import { zIndexAboveOpenModals } from './modal-stacking';
 
 let currentId = 1;
 
@@ -41,6 +42,8 @@ export class BsModalService {
 
   protected backdropRef?: ComponentRef<ModalBackdropComponent>;
   private _backdropLoader: ComponentLoader<ModalBackdropComponent>;
+  // the backdrops that dim the modals under a nested modal, by the id of that nested modal
+  private nestedBackdrops = new Map<number | string, ComponentLoader<ModalBackdropComponent>>();
   private modalsCount = 0;
   private lastHiddenId: number | string | null | undefined = null;
   private lastDismissReason?: string;
@@ -79,9 +82,16 @@ export class BsModalService {
       Object.assign({}, modalConfigDefaults, config);
     this.config.id = id;
     this._showBackdrop();
+    // read before the modal is attached: only the modals under it count
+    const zIndex = this.modalsCount > 1 && this.config.backdrop ? zIndexAboveOpenModals() : undefined;
     this.lastDismissReason = void 0;
 
-    return this._showModal<T>(content);
+    const modalRef = this._showModal<T>(content);
+    if (zIndex !== undefined) {
+      this.showNestedBackdrop(id, zIndex);
+    }
+
+    return modalRef;
   }
 
   hide(id?: number | string) {
@@ -89,6 +99,7 @@ export class BsModalService {
       return;
     }
     this.lastHiddenId = id;
+    this.hideNestedBackdrops(id);
     if (this.modalsCount === 1 || id == null) {
       this._hideBackdrop();
       this.resetScrollbar();
@@ -131,6 +142,55 @@ export class BsModalService {
     const duration = this.config.animated ? TRANSITION_DURATIONS.BACKDROP : 0;
     setTimeout(() => this.removeBackdrop(), duration);
   }
+
+  /** Dims the modals that are already open: a backdrop above them, and the modal just shown above that backdrop */
+  private showNestedBackdrop(id: number | string, zIndex: number): void {
+    const backdrop = this.clf.createLoader<ModalBackdropComponent>();
+    backdrop
+      .attach(ModalBackdropComponent)
+      .to('body')
+      .show({ isAnimated: this.config.animated });
+    this._renderer.setStyle(backdrop._componentRef?.location.nativeElement, 'z-index', zIndex);
+    this._renderer.setStyle(
+      this.loaders[this.loaders.length - 1]._componentRef?.location.nativeElement,
+      'z-index',
+      zIndex + 1
+    );
+    this.nestedBackdrops.set(id, backdrop);
+  }
+
+  /** Removes the backdrops that are no longer needed once the modal with this id closes; without an id, all of them */
+  private hideNestedBackdrops(id?: number | string): void {
+    const duration = this.config.animated ? TRANSITION_DURATIONS.BACKDROP : 0;
+
+    for (const backdropId of this.obsoleteNestedBackdropIds(id)) {
+      const backdrop = this.nestedBackdrops.get(backdropId);
+      if (!backdrop) {
+        continue;
+      }
+      this.nestedBackdrops.delete(backdropId);
+      if (backdrop.instance) {
+        backdrop.instance.isShown = false;
+      }
+      setTimeout(() => backdrop.hide(), duration);
+    }
+  }
+
+  /**
+   * A closing modal takes its own backdrop with it. The lowest modal has the shared backdrop instead:
+   * when it closes while others stay open, the modal that becomes the lowest gives up its own
+   * and keeps the shared one.
+   */
+  private obsoleteNestedBackdropIds(id?: number | string): (number | string)[] {
+    if (id == null) {
+      return Array.from(this.nestedBackdrops.keys());
+    }
+    const [lowestId, nextId] = this.loaders.map(loader => loader.instance?.config.id);
+    const sharedBackdropMovesUp = !!this.backdropRef && lowestId === id && nextId != null;
+
+    return [sharedBackdropMovesUp ? nextId : id];
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _showModal<T>(content: any): BsModalRef<T> {
     const modalLoader = this.loaders[this.loaders.length - 1];
