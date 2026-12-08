@@ -243,4 +243,61 @@ describe('Util: Timepicker-controls', () => {
     expect(result.canDecrementHours).toEqual(false);
     expect(result.canDecrementMinutes).toEqual(false);
   });
+
+  // #6744: min and max are inclusive limits, a step landing exactly on one stays inside the range
+  describe('timepickerControls with a step that lands exactly on a limit', () => {
+    const at = (hours: number, minutes = 0, seconds = 0) => new Date(2025, 4, 15, hours, minutes, seconds, 0);
+
+    it('should allow decrementing hours from 09:00 down to min 08:00', () => {
+      state.min = at(8);
+
+      expect(timepickerControls(at(9), state).canDecrementHours).toEqual(true);
+    });
+
+    it('should allow incrementing hours from 17:00 up to max 18:00', () => {
+      state.max = at(18);
+
+      expect(timepickerControls(at(17), state).canIncrementHours).toEqual(true);
+    });
+
+    it('should not allow stepping hours past the limits', () => {
+      state.min = at(8);
+      state.max = at(18);
+
+      expect(timepickerControls(at(8, 55), state).canDecrementHours).toEqual(false);
+      expect(timepickerControls(at(17, 5), state).canIncrementHours).toEqual(false);
+    });
+
+    it('should allow stepping minutes onto the limits when seconds are shown', () => {
+      state.showSeconds = true;
+      state.min = at(8);
+      state.max = at(18);
+
+      expect(timepickerControls(at(8, 5), state).canDecrementMinutes).toEqual(true);
+      expect(timepickerControls(at(17, 55), state).canIncrementMinutes).toEqual(true);
+    });
+
+    it('should not allow stepping minutes past the limits when seconds are shown', () => {
+      state.showSeconds = true;
+      state.min = at(8);
+      state.max = at(18);
+
+      expect(timepickerControls(at(8, 4), state).canDecrementMinutes).toEqual(false);
+      expect(timepickerControls(at(17, 55, 10), state).canIncrementMinutes).toEqual(false);
+    });
+
+    it('should allow toggling the meridian onto max', () => {
+      state.max = at(18);
+
+      expect(timepickerControls(at(6), state).canToggleMeridian).toEqual(true);
+      expect(timepickerControls(at(6, 1), state).canToggleMeridian).toEqual(false);
+    });
+
+    it('should allow toggling the meridian onto min', () => {
+      state.min = at(6);
+
+      expect(timepickerControls(at(18), state).canToggleMeridian).toEqual(true);
+      expect(timepickerControls(at(17, 59), state).canToggleMeridian).toEqual(false);
+    });
+  });
 });
