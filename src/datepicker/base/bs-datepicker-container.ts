@@ -91,6 +91,10 @@ export abstract class BsDatepickerAbstractComponent {
     return this._daysCalendar$;
   }
 
+  get showTimePicker(): boolean {
+    return !!this.withTimepicker && !!this.complexCalendar?.some(calendar => calendar.mode === 'day');
+  }
+
   selectedTime?: Observable<Date[]|undefined>;
   selectedTimeSub = new Subscription();
 

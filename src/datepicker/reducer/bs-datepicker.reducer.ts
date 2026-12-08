@@ -50,15 +50,19 @@ export function bsDatepickerReducer(state: BsDatepickerState = initialDatepicker
         return state;
       }
 
+      const source: number | undefined = action.payload.source;
       const date = setFullDate(state.view.date, payload.unit);
+      const viewStates = source != null && state.viewStates != null
+        ? state.viewStates.map((viewState, index) => index === source ? { ...viewState, date } : viewState)
+        : state.viewStates;
       let newState;
       let mode: BsDatepickerViewMode;
       if (canSwitchMode(payload.viewMode, state.minMode)) {
         mode = payload.viewMode;
-        newState = { view: { date, mode, source: action.payload.source } };
+        newState = { viewStates, view: { date, mode, source: action.payload.source } };
       } else {
         mode = state.view.mode;
-        newState = { selectedDate: date, view: { date, mode, source: action.payload.source } };
+        newState = { selectedDate: date, viewStates, view: { date, mode, source: action.payload.source } };
       }
       return Object.assign({}, state, newState);
     }
@@ -220,23 +224,24 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
   // use selected date on initial rendering if set
   let viewDate = state.view.date;
 
-  if (state.viewStates == null) {
-    state.viewStates = new Array(displayMonths);
-  }
+  const view = state.view;
+  const viewStates = Array.from({ length: displayMonths }, (_, index) => {
+    return state.viewStates?.[index] || { date: viewDate, mode: view.mode };
+  });
   let monthsModel = new Array(displayMonths);
   const monthsCalendar = new Array(displayMonths);
   const yearsCalendarModel = new Array(displayMonths);
   for (let calendarIndex = 0; calendarIndex < displayMonths; calendarIndex++) {
-    if (source != null && state.viewStates?.length > calendarIndex && state.viewStates[calendarIndex] != null)  {
+    if (source != null && viewStates?.length > calendarIndex && viewStates[calendarIndex] != null)  {
       if(state.unlinkedCalendars) {
         if (source == calendarIndex) {
-          state.viewStates[calendarIndex].mode = state.view.mode;
+          viewStates[calendarIndex] = { ...viewStates[calendarIndex], mode: state.view.mode };
         }
       } else {
-        state.viewStates[calendarIndex].mode = state.view.mode;
+        viewStates[calendarIndex] = { ...viewStates[calendarIndex], mode: state.view.mode };
       }
     }
-    const checkedMode = state.viewStates?.length > calendarIndex  ? state.viewStates[calendarIndex]?.mode ?? state.view.mode : state.view.mode;
+    const checkedMode = viewStates?.length > calendarIndex ? viewStates[calendarIndex]?.mode ?? state.view.mode : state.view.mode;
     if (checkedMode === 'day' && state.monthViewOptions != null) {
       if (calendarIndex == 0) {
         if (state.showPreviousMonth && state.selectedRange && state.selectedRange.length === 0) {
@@ -245,10 +250,10 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
         state.monthViewOptions.firstDayOfWeek = getLocale(state.locale).firstDayOfWeek();
       }
       if (source != null && state.unlinkedCalendars) {
-        viewDate = state.viewStates[calendarIndex].date;
+        viewDate = viewStates[calendarIndex].date;
         if (calendarIndex == source) {
           viewDate = shiftDate(viewDate, { month: state.view.direction });
-          state.viewStates[calendarIndex] = { date: viewDate, mode: 'day' };
+          viewStates[calendarIndex] = { date: viewDate, mode: 'day' };
         }
         monthsModel[calendarIndex] = calcDaysCalendar(
           viewDate,
@@ -262,7 +267,7 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
           viewDate,
           state.monthViewOptions
         );
-        state.viewStates[calendarIndex] = { date: viewDate, mode: 'day' };
+        viewStates[calendarIndex] = { date: viewDate, mode: 'day' };
         viewDate = shiftDate(viewDate, { month: 1 });
       }
       // Check if parameter enabled and check if it's not months navigation event
@@ -286,10 +291,10 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
     }
     if (checkedMode === 'month') {
       if (source != null && state.unlinkedCalendars) {
-        viewDate = state.viewStates[calendarIndex].date;
+        viewDate = viewStates[calendarIndex].date;
         if (calendarIndex == source) {
           viewDate = shiftDate(viewDate, { year: state.view.direction });
-          state.viewStates[calendarIndex] = { date: viewDate, mode: 'month' };
+          viewStates[calendarIndex] = { date: viewDate, mode: 'month' };
         }
         monthsCalendar[calendarIndex] = formatMonthsCalendar(
           viewDate,
@@ -300,16 +305,16 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
           viewDate,
           getFormatOptions(state)
         );
-        state.viewStates[calendarIndex] = { date: viewDate, mode: 'month' };
+        viewStates[calendarIndex] = { date: viewDate, mode: 'month' };
         viewDate = shiftDate(viewDate, { year: 1 });
       }
     }
     if (checkedMode === 'year') {
       if (source != null && state.unlinkedCalendars) {
-        viewDate = state.viewStates[calendarIndex].date;
+        viewDate = viewStates[calendarIndex].date;
         if (calendarIndex == source) {
           viewDate = shiftDate(viewDate, { year: state.view.direction });
-          state.viewStates[calendarIndex] = { date: viewDate, mode: 'year' };
+          viewStates[calendarIndex] = { date: viewDate, mode: 'year' };
         }
         yearsCalendarModel[calendarIndex] = formatYearsCalendar(
           viewDate,
@@ -322,19 +327,19 @@ function calculateReducer(state: BsDatepickerState): BsDatepickerState {
           getFormatOptions(state),
           state.minMode === 'year' ? getYearsCalendarInitialDate(state, calendarIndex) : undefined
         );
-        state.viewStates[calendarIndex] = { date: viewDate, mode: 'year' };
+        viewStates[calendarIndex] = { date: viewDate, mode: 'year' };
         viewDate = shiftDate(viewDate, { year: yearsPerCalendar });
       }
     }
   }
-  return Object.assign({}, state, { monthsModel, monthsCalendar, yearsCalendarModel });
+  return Object.assign({}, state, { viewStates, monthsModel, monthsCalendar, yearsCalendarModel });
 }
 
 function formatReducer(state: BsDatepickerState): BsDatepickerState {
   if (!state.view) {
     return state;
   }
-  const displayMonths = state.displayMonths || 1;
+  const displayMonths = state.viewStates?.length ?? state.displayMonths ?? 1;
 
   const formattedMonths: DaysCalendarViewModel[] = new Array(displayMonths);
   const monthsCalendar: MonthsCalendarViewModel[] = new Array(displayMonths);
@@ -384,11 +389,12 @@ function flagReducer(state: BsDatepickerState): BsDatepickerState {
     return state;
   }
   const displayMonths = isDisplayOneMonth(state.view.date, state.minDate, state.maxDate) ? 1 : state.displayMonths;
-  const flaggedMonths: DaysCalendarViewModel[] = new Array(displayMonths);
-  const flaggedMonthsCalendar: MonthsCalendarViewModel[] = new Array(displayMonths);
-  const yearsCalendarFlagged: YearsCalendarViewModel[] = new Array(displayMonths);
+  const calendarCount = state.viewStates?.length ?? displayMonths ?? 1;
+  const flaggedMonths: DaysCalendarViewModel[] = new Array(calendarCount);
+  const flaggedMonthsCalendar: MonthsCalendarViewModel[] = new Array(calendarCount);
+  const yearsCalendarFlagged: YearsCalendarViewModel[] = new Array(calendarCount);
 
-  for(let idx = 0; idx < displayMonths; idx++) {
+  for(let idx = 0; idx < calendarCount; idx++) {
     const viewState =  (state.viewStates != null && state.viewStates?.length > idx) ? state.viewStates[idx] : state.view;
     const checkedState = viewState.mode;
     if (state.formattedMonths && checkedState === 'day') {

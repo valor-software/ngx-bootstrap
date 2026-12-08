@@ -4,7 +4,7 @@
     <div class="bs-datepicker-container">
       <!--calendars-->
       <div class="bs-calendar-container d-flex flex-row" role="application" >
-        @for (state of complexCalendar; track state; let idx = $index) {
+        @for (state of complexCalendar; track $index; let idx = $index) {
           <div class="bs-media-container" >
             <!--days calendar-->
             @if (state.mode === 'day') {
@@ -42,9 +42,10 @@
                 (onSelect)="yearSelectHandler($event, idx)">
               </bs-years-calendar-view>
             }
-        </div>
-      }
-      @if (withTimepicker) {
+          </div>
+        }
+      </div>
+      @if (showTimePicker) {
         <div class="bs-timepicker-in-datepicker-container d-flex justify-content-around">
           <timepicker #startTP [disabled]="isDatePickerDisabled"></timepicker>
           @if (isRangePicker) {
@@ -93,6 +94,5 @@
         </bs-custom-date-view>
       </div>
     }
-  </div>
   </div>
 }
