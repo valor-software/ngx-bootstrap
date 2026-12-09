@@ -5,7 +5,8 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
-  Renderer2
+  Renderer2,
+  signal
 } from '@angular/core';
 import {
   CLASS_NAME,
@@ -42,7 +43,14 @@ import { FocusTrapDirective } from 'ngx-bootstrap/focus-trap';
     providers: [BsModalService]
 })
 export class ModalContainerComponent implements OnInit, OnDestroy {
-  config: ModalOptions;
+  // a signal, so that replacing the config re-renders the bindings that read it
+  private readonly _config = signal<ModalOptions>({});
+  get config(): ModalOptions {
+    return this._config();
+  }
+  set config(value: ModalOptions) {
+    this._config.set(value);
+  }
   isShown = false;
   level?: number;
   isAnimated = false;
@@ -194,5 +202,10 @@ export class ModalContainerComponent implements OnInit, OnDestroy {
         (this._focusEl as HTMLElement).focus();
       }
     }, this.isAnimated ? TRANSITION_DURATIONS.MODAL : 0);
+  }
+
+  /** Sets new class to modal window */
+  setClass(newClass: string): void {
+    this.config = { ...this.config, class: newClass };
   }
 }
