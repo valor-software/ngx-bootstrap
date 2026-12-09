@@ -1,6 +1,6 @@
 import { isSameYear, shiftDate } from 'ngx-bootstrap/chronos';
 import { YearsCalendarViewModel, CalendarCellViewModel } from '../models';
-import { isDisabledDate, isEnabledDate, isYearDisabled } from '../utils/bs-calendar-utils';
+import { getCellRangeFlags, isDisabledDate, isEnabledDate, isYearDisabled } from '../utils/bs-calendar-utils';
 
 export interface FlagYearsCalendarOptions {
   isDisabled: boolean;
@@ -40,7 +40,12 @@ export function flagYearsCalendar(
           isSelected = isSameYear(year.date, options.selectedDate);
         }
 
-        const newMonth = Object.assign(/*{},*/ year, { isHovered, isDisabled, isSelected });
+        const newMonth = Object.assign(/*{},*/ year, {
+          isHovered,
+          isDisabled,
+          isSelected,
+          ...getCellRangeFlags(year.date, options.selectedRange, 'year')
+        });
         if (
           year.isHovered !== newMonth.isHovered ||
           year.isDisabled !== newMonth.isDisabled ||

@@ -11,6 +11,25 @@ import {
 } from 'ngx-bootstrap/chronos';
 import { BsDatepickerState } from '../reducer/bs-datepicker.state';
 import { BsCustomDates } from '../themes/bs/bs-custom-dates-view.component';
+import { CalendarCellViewModel } from '../models';
+
+/**
+ * Position of a month or year cell in the selected range, in the terms the day cells use:
+ * the start is not "in range", every later cell up to and including the end is.
+ */
+export function getCellRangeFlags(
+  date: Date,
+  selectedRange: (Date | undefined)[] | undefined,
+  unit: 'month' | 'year'
+): Pick<CalendarCellViewModel, 'isInRange' | 'isSelectionStart' | 'isSelectionEnd'> {
+  const [start, end] = selectedRange || [];
+
+  return {
+    isSelectionStart: isSame(date, start, unit),
+    isSelectionEnd: isSame(date, end, unit),
+    isInRange: !!end && isAfter(date, start, unit) && !isAfter(date, end, unit)
+  };
+}
 
 export function getStartingDayOfCalendar(date: Date,
                                          options: { firstDayOfWeek?: number }): Date {
