@@ -70,6 +70,11 @@
     "unprefixedUrl": "old/21.2.2"
   },
   {
+    "version": "22.0.0",
+    "url": "ngx-bootstrap/old/22.0.0",
+    "unprefixedUrl": "old/22.0.0"
+  },
+  {
     "version": "3.3.0",
     "url": "ngx-bootstrap/old/3.3.0",
     "unprefixedUrl": "old/3.3.0"
