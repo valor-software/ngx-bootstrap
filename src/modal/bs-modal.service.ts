@@ -20,6 +20,7 @@ import {
   MODAL_CONFIG_DEFAULT_OVERRIDE
 } from './modal-options.class';
 import { BsModalRef } from './bs-modal-ref.service';
+import { getViewportScrollbarWidth } from './scrollbar-width';
 import { document } from 'ngx-bootstrap/utils';
 
 let currentId = 1;
@@ -236,15 +237,8 @@ export class BsModalService {
     document.body.style.paddingRight = `${this.originalBodyPadding}px`;
   }
 
-  // thx d.walsh
   private getScrollbarWidth(): number {
-    const scrollDiv = this._renderer.createElement('div');
-    this._renderer.addClass(scrollDiv, CLASS_NAME.SCROLLBAR_MEASURER);
-    this._renderer.appendChild(document.body, scrollDiv);
-    const scrollbarWidth = scrollDiv.offsetWidth - scrollDiv.clientWidth;
-    this._renderer.removeChild(document.body, scrollDiv);
-
-    return scrollbarWidth;
+    return getViewportScrollbarWidth();
   }
 
   private _createLoaders(): void {
