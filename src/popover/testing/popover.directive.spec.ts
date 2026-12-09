@@ -92,6 +92,23 @@ describe('Directives: Popover placement', () => {
     expect(popover.classList).toContain('me-2');
   });
 
+  // positioning reads the attribute to tell a margin given with containerClass from the one of the popover
+  it('container keeps the classes of containerClass in an attribute', () => {
+    setTheme('bs5');
+    const containerFixture = TestBed.createComponent(PopoverContainerComponent);
+    containerFixture.componentInstance.containerClass = 'mb-2 extra';
+    containerFixture.detectChanges();
+    fixture = containerFixture;
+
+    expect(containerFixture.nativeElement.getAttribute('data-bs-container-class')).toBe('mb-2 extra');
+  });
+
+  it('container without containerClass has no attribute for it', () => {
+    const popover = openPopover('bs5', 'top');
+
+    expect(popover.hasAttribute('data-bs-container-class')).toBe(false);
+  });
+
   function containerWithPlacement(theme: AvailableBsVersions, placement: string): HTMLElement {
     setTheme(theme);
     const containerFixture = TestBed.createComponent(PopoverContainerComponent);
