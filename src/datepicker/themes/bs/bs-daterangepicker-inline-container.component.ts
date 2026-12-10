@@ -19,9 +19,6 @@ import { NgClass, AsyncPipe } from '@angular/common';
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [BsDatepickerStore, BsDatepickerEffects, BsDatepickerActions],
     templateUrl: './bs-datepicker-view.html',
-    host: {
-        '(click)': '_stopPropagation($event)'
-    },
     standalone: true,
     imports: [NgClass, BsDaysCalendarViewComponent, TimepickerModule, BsMonthCalendarViewComponent, BsYearsCalendarViewComponent, BsCustomDatesViewComponent, AsyncPipe]
 })
