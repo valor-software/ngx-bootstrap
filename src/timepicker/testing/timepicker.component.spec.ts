@@ -331,6 +331,53 @@ describe('Component: TimepickerComponent', () => {
     });
   });
 
+  // #6744
+  describe('arrows with a step that lands exactly on min / max', () => {
+    const at = (hours: number, minutes = 0) => new Date(2025, 4, 15, hours, minutes, 0, 0);
+    const shownTime = () => `${inputHours.value}:${inputMinutes.value} ${buttonMeridian.textContent?.trim()}`;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TimepickerComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('min', at(8));
+      fixture.componentRef.setInput('max', at(18));
+      fixture.detectChanges();
+
+      inputHours = getInputElements(fixture)[0];
+      inputMinutes = getInputElements(fixture)[1];
+      buttonMeridian = getElements(fixture, 'button')[0];
+      buttngOnChangess = getElements(fixture, 'a.btn');
+    });
+
+    it('should step hours down from 09:00 to min 08:00 and stop there', () => {
+      component.writeValue(at(9));
+      fixture.detectChanges();
+
+      expect(buttngOnChangess[2]).not.toHaveCssClass('disabled');
+
+      fireEvent(buttngOnChangess[2], 'click');
+      fixture.detectChanges();
+
+      expect(shownTime()).toEqual('08:00 AM');
+      expect(buttngOnChangess[2]).toHaveCssClass('disabled');
+      expect(buttngOnChangess[3]).toHaveCssClass('disabled');
+    });
+
+    it('should step hours up from 17:00 to max 18:00 and stop there', () => {
+      component.writeValue(at(17));
+      fixture.detectChanges();
+
+      expect(buttngOnChangess[0]).not.toHaveCssClass('disabled');
+
+      fireEvent(buttngOnChangess[0], 'click');
+      fixture.detectChanges();
+
+      expect(shownTime()).toEqual('06:00 PM');
+      expect(buttngOnChangess[0]).toHaveCssClass('disabled');
+      expect(buttngOnChangess[1]).toHaveCssClass('disabled');
+    });
+  });
+
   describe('validate input fields with property of allowEmptyTime', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(TimepickerComponent);

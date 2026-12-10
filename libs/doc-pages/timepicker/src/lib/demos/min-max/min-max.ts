@@ -13,9 +13,9 @@ export class DemoTimepickerMinMaxComponent {
   maxTime: Date = new Date();
 
   constructor() {
-    this.minTime.setHours(8);
-    this.minTime.setMinutes(0);
-    this.maxTime.setHours(23);
-    this.maxTime.setMinutes(55);
+    // whole minutes: seconds the picker does not show must not decide whether 08:00 or 23:55 is in range
+    this.myTime.setSeconds(0, 0);
+    this.minTime.setHours(8, 0, 0, 0);
+    this.maxTime.setHours(23, 55, 0, 0);
   }
 }
