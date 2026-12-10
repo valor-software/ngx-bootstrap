@@ -15,6 +15,7 @@ import {
 } from './modal-options.class';
 import { ComponentLoader, ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
 import { CloseInterceptorFn } from './models';
+import { zIndexAboveOpenModals } from './modal-stacking';
 
 const TRANSITION_DURATION = 300;
 const BACKDROP_TRANSITION_DURATION = 150;
@@ -77,6 +78,7 @@ export class ModalDirective implements OnDestroy, OnInit {
   private _backdrop: ComponentLoader<ModalBackdropComponent>;
 
   private isNested = false;
+  private isStacked = false;
   private clickStartedInContent = false;
   private _focusEl: Element | null = null;
 
@@ -329,6 +331,7 @@ export class ModalDirective implements OnDestroy, OnInit {
       'display',
       'none'
     );
+    this.unstack();
     this.showBackdrop(() => {
       if (!this.isNested) {
         if (document && document.body) {
@@ -353,11 +356,14 @@ export class ModalDirective implements OnDestroy, OnInit {
       (!this.backdrop || !this.backdrop.instance.isShown)
     ) {
       this.removeBackdrop();
+      // read before the backdrop is attached: this modal is not on screen yet
+      const zIndex = zIndexAboveOpenModals();
       this._backdrop
         .attach(ModalBackdropComponent)
         .to('body')
         .show({ isAnimated: this._config.animated });
       this.backdrop = this._backdrop._componentRef;
+      this.stackAbove(zIndex);
 
       if (!callback) {
         return;
@@ -396,6 +402,24 @@ export class ModalDirective implements OnDestroy, OnInit {
   /** @internal */
   protected removeBackdrop(): void {
     this._backdrop.hide();
+  }
+
+  /** Lifts the backdrop above the modals that are already open, and this modal above the backdrop */
+  private stackAbove(zIndex?: number): void {
+    if (zIndex === undefined || !this.backdrop) {
+      return;
+    }
+    this._renderer.setStyle(this.backdrop.location.nativeElement, 'z-index', zIndex);
+    this._renderer.setStyle(this._element.nativeElement, 'z-index', zIndex + 1);
+    this.isStacked = true;
+  }
+
+  private unstack(): void {
+    if (!this.isStacked) {
+      return;
+    }
+    this._renderer.removeStyle(this._element.nativeElement, 'z-index');
+    this.isStacked = false;
   }
 
   /** Events tricks */
