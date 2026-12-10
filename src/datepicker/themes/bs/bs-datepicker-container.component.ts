@@ -40,7 +40,6 @@ import { NgClass, AsyncPipe } from '@angular/common';
     templateUrl: './bs-datepicker-view.html',
     host: {
         class: 'bottom',
-        '(click)': '_stopPropagation($event)',
         role: 'dialog',
         'aria-label': 'calendar'
     },
@@ -85,6 +84,8 @@ export class BsDatepickerContainerComponent
   ) {
     super();
     this._effects = _effects;
+
+    this._keepClicksInside(_element.nativeElement);
 
     _renderer.setStyle(_element.nativeElement, 'display', 'block');
     _renderer.setStyle(_element.nativeElement, 'position', 'absolute');
