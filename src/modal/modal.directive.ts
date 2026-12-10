@@ -15,6 +15,7 @@ import {
 } from './modal-options.class';
 import { ComponentLoader, ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
 import { CloseInterceptorFn } from './models';
+import { getViewportScrollbarWidth } from './scrollbar-width';
 
 const TRANSITION_DURATION = 300;
 const BACKDROP_TRANSITION_DURATION = 150;
@@ -477,14 +478,7 @@ export class ModalDirective implements OnDestroy, OnInit {
     document.body.style.paddingRight = `${this.originalBodyPadding}px`;
   }
 
-  // thx d.walsh
   protected getScrollbarWidth(): number {
-    const scrollDiv = this._renderer.createElement('div');
-    this._renderer.addClass(scrollDiv, CLASS_NAME.SCROLLBAR_MEASURER);
-    this._renderer.appendChild(document.body, scrollDiv);
-    const scrollbarWidth = scrollDiv.offsetWidth - scrollDiv.clientWidth;
-    this._renderer.removeChild(document.body, scrollDiv);
-
-    return scrollbarWidth;
+    return getViewportScrollbarWidth();
   }
 }
