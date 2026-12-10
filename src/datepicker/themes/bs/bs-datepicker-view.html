@@ -3,9 +3,9 @@
   <div class="bs-datepicker" [ngClass]="containerClass">
     <div class="bs-datepicker-container">
       <!--calendars-->
-      <div class="bs-calendar-container d-flex flex-row" role="application" >
-        @for (state of complexCalendar; track $index; let idx = $index) {
-          <div class="bs-media-container" >
+      <div class="bs-calendar-container" role="application">
+        <div class="bs-media-container">
+          @for (state of complexCalendar; track $index; let idx = $index) {
             <!--days calendar-->
             @if (state.mode === 'day') {
               <bs-days-calendar-view
@@ -42,11 +42,11 @@
                 (onSelect)="yearSelectHandler($event, idx)">
               </bs-years-calendar-view>
             }
-          </div>
-        }
+          }
+        </div>
       </div>
       @if (showTimePicker) {
-        <div class="bs-timepicker-in-datepicker-container d-flex justify-content-around">
+        <div class="bs-timepicker-in-datepicker-container">
           <timepicker #startTP [disabled]="isDatePickerDisabled"></timepicker>
           @if (isRangePicker) {
             <timepicker #endTP [disabled]="isDatePickerDisabled"></timepicker>
