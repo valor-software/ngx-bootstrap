@@ -1,4 +1,13 @@
 
+## [22.1.1](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.1...v22.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **datepicker:** close on Escape while a button inside the popup, such as previous/next, has the focus ([8582678](https://github.com/valor-software/ngx-bootstrap/commit/85826784))
+* **popover:** move the margin to the side a flipped popover ends up on, so a Bootstrap 5 popover flipped by positioning no longer sits flush against its host ([9004076](https://github.com/valor-software/ngx-bootstrap/commit/9004076b))
+
+
 ## [22.0.1](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.0...v22.0.1) (2026-12-09)
 
 
