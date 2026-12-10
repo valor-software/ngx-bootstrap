@@ -76,5 +76,5 @@ export function positionElements(
     setStyles(data.instance.arrow, data.offsets.arrow, renderer);
   }
 
-  updateContainerClass(data, renderer);
+  updateContainerClass(data, renderer, placement);
 }
