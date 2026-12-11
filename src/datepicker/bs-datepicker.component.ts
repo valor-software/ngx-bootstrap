@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  booleanAttribute,
   ComponentRef,
   Directive,
   ElementRef,
@@ -66,6 +67,11 @@ export class BsDatepickerDirective implements OnInit, OnDestroy, OnChanges, Afte
    */
   @Input() isDisabled = false;
   /**
+   * Keeps the host input read-only. Set by a plain `readonly` attribute or a `[readonly]` binding:
+   * the user cannot type in the input, the calendar stays usable (use `isDisabled` to turn that off too)
+   */
+  @Input({ transform: booleanAttribute }) readonly = false;
+  /**
    * Minimum date which is available for selection
    */
   @Input() minDate?: Date;
@@ -107,7 +113,7 @@ export class BsDatepickerDirective implements OnInit, OnDestroy, OnChanges, Afte
   @Output() bsValueChange: EventEmitter<Date> = new EventEmitter();
 
   @HostBinding ('attr.readonly') get readonlyValue () {
-    return this.isDisabled ? '' : null;
+    return this.isDisabled || this.readonly ? '' : null;
   }
 
   protected _subs: Subscription[] = [];
