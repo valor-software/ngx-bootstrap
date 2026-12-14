@@ -1,173 +1,105 @@
-import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
-import { BsModalService } from '../bs-modal.service';
-import { BsModalModule } from '../modal.module';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+
+import { BsModalService, MODAL_CONFIG_DEFAULT_OVERRIDE } from '../index';
 
 @Component({
-  template: `
-    <div id="modal-container-1" class="custom-modal-container"></div>
-    <div id="modal-container-2" class="another-container"></div>
-    <button (click)="openModal()">Open Modal</button>
-  `
-})
-class TestModalContainerComponent {
-  constructor(private modalService: BsModalService) {}
-
-  openModal() {
-    return this.modalService.show(TestModalComponent);
-  }
-
-  openModalInContainer(container: string | Element) {
-    return this.modalService.show(TestModalComponent, { container });
-  }
-}
-
-@Component({
-  template: '<div class="modal-body">Test Modal Content</div>'
+  template: '<div class="modal-body">Test Modal Content</div>',
+  standalone: true
 })
 class TestModalComponent {}
 
-describe('BsModalService - Container Option', () => {
+describe('BsModalService: container option', () => {
   let service: BsModalService;
-  let component: TestModalContainerComponent;
-  let fixture: any;
+  let host: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [TestModalContainerComponent, TestModalComponent],
-      imports: [BsModalModule.forRoot()]
-    }).compileComponents();
+  const modalEl = () => document.querySelector('modal-container');
+  const backdropEl = () => document.querySelector('bs-modal-backdrop');
 
-    fixture = TestBed.createComponent(TestModalContainerComponent);
-    component = fixture.componentInstance;
+  function setup(defaults?: object): void {
+    TestBed.configureTestingModule({
+      providers: defaults ? [{ provide: MODAL_CONFIG_DEFAULT_OVERRIDE, useValue: defaults }] : []
+    });
     service = TestBed.inject(BsModalService);
-    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    host.id = 'modal-host';
+    document.body.appendChild(host);
   });
 
-  afterEach(() => {
-    // Clean up any open modals
+  afterEach(fakeAsync(() => {
     service.hide();
+    tick(1000);
+    host.remove();
+  }));
+
+  it('appends the modal and its backdrop to the body by default', () => {
+    setup();
+    service.show(TestModalComponent, { animated: false });
+
+    expect(modalEl()?.parentElement).toBe(document.body);
+    expect(backdropEl()?.parentElement).toBe(document.body);
   });
 
-  it('should create modal service with container option support', () => {
-    expect(service).toBeTruthy();
-    expect(service.config).toBeDefined();
+  it('appends the modal and its backdrop to the element matching a selector', () => {
+    setup();
+    service.show(TestModalComponent, { animated: false, container: '#modal-host' });
+
+    expect(modalEl()?.parentElement).toBe(host);
+    expect(backdropEl()?.parentElement).toBe(host);
   });
 
-  it('should use body as default container when no container specified', () => {
-    const modalRef = service.show(TestModalComponent);
-    
-    expect(modalRef).toBeTruthy();
-    expect(service.config.container).toBe('body');
-    
+  it('appends the modal and its backdrop to a given element', () => {
+    setup();
+    service.show(TestModalComponent, { animated: false, container: host });
+
+    expect(modalEl()?.parentElement).toBe(host);
+    expect(backdropEl()?.parentElement).toBe(host);
+  });
+
+  it('appends to an element inside a shadow root, which a selector cannot reach', () => {
+    setup();
+    const inner = document.createElement('div');
+    host.attachShadow({ mode: 'open' }).appendChild(inner);
+
+    service.show(TestModalComponent, { animated: false, container: inner });
+
+    expect(inner.querySelector('modal-container')).not.toBeNull();
+    expect(inner.querySelector('bs-modal-backdrop')).not.toBeNull();
+  });
+
+  it('falls back to the body when the selector matches nothing', () => {
+    setup();
+    service.show(TestModalComponent, { animated: false, container: '#no-such-element' });
+
+    expect(modalEl()?.parentElement).toBe(document.body);
+    expect(backdropEl()?.parentElement).toBe(document.body);
+  });
+
+  it('takes the container from the default config override', () => {
+    setup({ container: '#modal-host' });
+    service.show(TestModalComponent, { animated: false });
+
+    expect(modalEl()?.parentElement).toBe(host);
+  });
+
+  it('removes the modal and its backdrop from the container on hide', fakeAsync(() => {
+    setup();
+    const modalRef = service.show(TestModalComponent, { animated: false, container: host });
+    tick();
+
     modalRef.hide();
-  });
+    tick(1000);
 
-  it('should use custom container when specified as string selector', () => {
-    // Add a custom container to the DOM
-    const customContainer = document.createElement('div');
-    customContainer.id = 'custom-modal-container';
-    document.body.appendChild(customContainer);
+    expect(host.children.length).toBe(0);
+  }));
 
-    const modalRef = service.show(TestModalComponent, {
-      container: '#custom-modal-container'
-    });
-    
-    expect(modalRef).toBeTruthy();
-    expect(service.config.container).toBe('#custom-modal-container');
-    
-    modalRef.hide();
-    
-    // Clean up
-    document.body.removeChild(customContainer);
-  });
+  it('keeps the scroll lock on the body while the modal is in a container', () => {
+    setup();
+    service.show(TestModalComponent, { animated: false, container: host });
 
-  it('should use custom container when specified as Element', () => {
-    // Add a custom container to the DOM
-    const customContainer = document.createElement('div');
-    customContainer.id = 'element-modal-container';
-    customContainer.className = 'test-container';
-    document.body.appendChild(customContainer);
-
-    const modalRef = service.show(TestModalComponent, {
-      container: customContainer
-    });
-    
-    expect(modalRef).toBeTruthy();
-    expect(service.config.container).toBe(customContainer);
-    
-    modalRef.hide();
-    
-    // Clean up
-    document.body.removeChild(customContainer);
-  });
-
-  it('should handle multiple modals with different containers', () => {
-    // Create two different containers
-    const container1 = document.createElement('div');
-    container1.id = 'container-1';
-    document.body.appendChild(container1);
-
-    const container2 = document.createElement('div');
-    container2.id = 'container-2';
-    document.body.appendChild(container2);
-
-    // Open modals in different containers
-    const modalRef1 = service.show(TestModalComponent, {
-      container: container1,
-      id: 'modal-1'
-    });
-
-    const modalRef2 = service.show(TestModalComponent, {
-      container: container2,
-      id: 'modal-2'
-    });
-    
-    expect(modalRef1).toBeTruthy();
-    expect(modalRef2).toBeTruthy();
-    
-    modalRef1.hide();
-    modalRef2.hide();
-    
-    // Clean up
-    document.body.removeChild(container1);
-    document.body.removeChild(container2);
-  });
-
-  it('should fall back to body if invalid container specified', () => {
-    const modalRef = service.show(TestModalComponent, {
-      container: '#non-existent-container'
-    });
-    
-    expect(modalRef).toBeTruthy();
-    expect(service.config.container).toBe('#non-existent-container');
-    
-    modalRef.hide();
-  });
-
-  it('should maintain backward compatibility when no container option used', () => {
-    // Test that existing code still works without the container option
-    const modalRef = service.show(TestModalComponent, {
-      backdrop: true,
-      keyboard: true,
-      animated: true
-    });
-    
-    expect(modalRef).toBeTruthy();
-    expect(service.config.container).toBe('body'); // Should default to body
-    expect(service.config.backdrop).toBe(true);
-    expect(service.config.keyboard).toBe(true);
-    expect(service.config.animated).toBe(true);
-    
-    modalRef.hide();
-  });
-
-  it('should include container option in modal config defaults', () => {
-    const modalRef = service.show(TestModalComponent);
-    
-    expect(service.config).toHaveProperty('container');
-    expect(service.config.container).toBe('body');
-    
-    modalRef.hide();
+    expect(document.body.classList.contains('modal-open')).toBe(true);
   });
 });
