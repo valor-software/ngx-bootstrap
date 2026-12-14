@@ -1,5 +1,6 @@
 import {
   ComponentRef,
+  ElementRef,
   Injectable,
   TemplateRef,
   EventEmitter,
@@ -116,7 +117,7 @@ export class BsModalService {
       if (isBackdropEnabled && isBackdropInDOM) {
         this._backdropLoader
           .attach(ModalBackdropComponent)
-          .to(this.config.container || 'body')
+          .to(this._container())
           .show({ isAnimated: this.config.animated });
         this.backdropRef = this._backdropLoader._componentRef;
       }
@@ -146,7 +147,7 @@ export class BsModalService {
       .provide({ provide: ModalOptions, useValue: this.config })
       .provide({ provide: BsModalRef, useValue: bsModalRef })
       .attach(ModalContainerComponent)
-      .to(this.config.container || 'body');
+      .to(this._container());
     bsModalRef.hide = () => modalContainerRef.instance?.hide();
     bsModalRef.setClass = (newClass: string) => modalContainerRef.instance?.setClass(newClass);
 
@@ -245,6 +246,13 @@ export class BsModalService {
     this._renderer.removeChild(document.body, scrollDiv);
 
     return scrollbarWidth;
+  }
+
+  /** The loader takes a selector or an ElementRef, the option a selector or an element */
+  private _container(): string | ElementRef {
+    const container = this.config.container || 'body';
+
+    return typeof container === 'string' ? container : new ElementRef(container);
   }
 
   private _createLoaders(): void {

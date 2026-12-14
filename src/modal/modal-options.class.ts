@@ -55,7 +55,9 @@ export class ModalOptions<T = Record<string, unknown>> {
    */
   ariaDescribedby?: string;
   /**
-   * Container element or selector where the modal should be appended.
+   * Element, or selector of the element, the modal and its backdrop are appended to.
+   * A selector that matches nothing falls back to 'body'. Pass an element to reach
+   * into a shadow root. The scroll lock stays on the document body.
    * Defaults to 'body'.
    */
   container?: string | Element;
