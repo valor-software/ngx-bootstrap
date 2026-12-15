@@ -12,9 +12,18 @@ import { FormsModule } from '@angular/forms';
 
 import { TypeaheadDirective } from '../index';
 
-// #6735: in a zoneless application an open scrollable popup threw
-// ExpressionChangedAfterItHasBeenCheckedError (NG0100) in dev mode: its height
-// was set from a timer and Angular was never told.
+@Component({
+  selector: 'unrelated-clock',
+  template: '{{ time() }}',
+  changeDetection: ChangeDetectionStrategy.Eager
+})
+class UnrelatedClockComponent {
+  time = signal(0);
+}
+
+// #6735: in a zoneless application the open popup threw
+// ExpressionChangedAfterItHasBeenCheckedError (NG0100) in dev mode: state that
+// is bound in a template was changed from a timer and Angular was never told.
 @Component({
   template: `
     <ng-template #customItem let-model="item"><em>{{ model }}</em></ng-template>
@@ -35,11 +44,13 @@ import { TypeaheadDirective } from '../index';
       [container]="container()"
       [isAnimated]="animated()"
       [adaptivePosition]="adaptive()"
+      [typeaheadWaitMs]="waitMs()"
     />
+    <unrelated-clock />
     <span class="model">{{ selected }}</span>
     <span class="unrelated">{{ unrelated() }}</span>
   `,
-  imports: [FormsModule, TypeaheadDirective],
+  imports: [FormsModule, TypeaheadDirective, UnrelatedClockComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 class ZonelessHostComponent {
@@ -52,6 +63,8 @@ class ZonelessHostComponent {
   animated = signal(false);
   adaptive = signal(false);
   unrelated = signal(0);
+  waitMs = signal(0);
+  clock = viewChild.required(UnrelatedClockComponent);
   itemTemplate = viewChild<TemplateRef<unknown>>('customItem');
   listTemplate = viewChild<TemplateRef<unknown>>('customList');
 }
@@ -80,7 +93,10 @@ describe('Typeahead in a zoneless application', () => {
     }
   }
 
+  /** types the way a user does: the input already has the focus */
   async function type(value: string): Promise<void> {
+    input.focus();
+    await settle();
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
@@ -167,6 +183,31 @@ describe('Typeahead in a zoneless application', () => {
 
     expect(popup()).toBeNull();
     expect(errorMessages()).toEqual([]);
+  });
+
+  describe('when the matches arrive after the application has rendered', () => {
+    const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 30));
+
+    beforeEach(async () => {
+      host.waitMs.set(10);
+      await type('Ala');
+      await delay();
+      await settle();
+    });
+
+    it('announces the open popup on the input', () => {
+      expect(optionTexts()).toEqual(['Alabama', 'Alaska']);
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      expect(input.getAttribute('aria-controls')).toBe(popup()?.id);
+    });
+
+    it('reports no change detection error when another component updates', async () => {
+      host.clock().time.set(1);
+      await settle();
+
+      expect(fixture.nativeElement.querySelector('unrelated-clock').textContent).toBe('1');
+      expect(errorMessages()).toEqual([]);
+    });
   });
 
   describe('scrollable', () => {
