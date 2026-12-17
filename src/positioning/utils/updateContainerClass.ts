@@ -43,6 +43,9 @@ export function updateContainerClass(data: Data, renderer?: Renderer2, requested
     }
   }
   containerClass = containerClass.replace(/left|right|top|bottom|end|start/g, `${dataPlacement.split(' ')[0]}`);
+  // Removing the margin class above leaves its separator behind and the margin is appended again,
+  // so without this the class grew by one space on every pass and never settled.
+  containerClass = containerClass.replace(/\s+/g, ' ').trim();
 
   // the margin keeps a popover off its host, so it belongs to the side the popover ended up on:
   // after a flip, and once `auto` is resolved, that is not the side the container was created with
