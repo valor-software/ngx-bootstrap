@@ -54,6 +54,13 @@ export class ModalOptions<T = Record<string, unknown>> {
    * aria-describedby attribute value to set on the modal window
    */
   ariaDescribedby?: string;
+  /**
+   * Element, or selector of the element, the modal and its backdrop are appended to.
+   * A selector that matches nothing falls back to 'body'. Pass an element to reach
+   * into a shadow root. The scroll lock stays on the document body.
+   * Defaults to 'body'.
+   */
+  container?: string | Element;
 }
 
 export const modalConfigDefaults: ModalOptions = {
@@ -65,7 +72,8 @@ export const modalConfigDefaults: ModalOptions = {
   class: '',
   animated: true,
   initialState: {},
-  closeInterceptor: void 0
+  closeInterceptor: void 0,
+  container: 'body'
 };
 
 export const MODAL_CONFIG_DEFAULT_OVERRIDE: InjectionToken<ModalOptions> =
