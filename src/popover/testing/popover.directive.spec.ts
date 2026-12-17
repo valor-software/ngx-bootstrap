@@ -11,6 +11,7 @@ import { PopoverContainerComponent, PopoverModule } from '../index';
     <button id="bottom" popover="content" popoverTitle="title" placement="bottom">bottom</button>
     <button id="left" popover="content" popoverTitle="title" placement="left">left</button>
     <button id="default" popover="content" popoverTitle="title">default</button>
+    <button id="custom" popover="content" containerClass="thisIsTheend leftover" placement="bottom">custom</button>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
@@ -78,6 +79,18 @@ describe('Directives: Popover placement', () => {
 
     expect(popover.querySelector('.popover-header')?.textContent).toBe('title');
     expect(popover.querySelector('.popover-body')?.textContent?.trim()).toBe('content');
+  });
+
+  // https://github.com/valor-software/ngx-bootstrap/issues/6726
+  it.each(['bs5', 'bs4'] as const)('%s: containerClass with a position word in it is kept once positioned', (theme) => {
+    const popover = openPopover(theme, 'custom');
+
+    // positioning updates the classes of the container on scroll
+    window.dispatchEvent(new Event('scroll'));
+
+    expect(popover.classList).toContain('thisIsTheend');
+    expect(popover.classList).toContain('leftover');
+    expect(popover.classList).toContain('bs-popover-bottom');
   });
 
   it('bs5: container bound through its placement input gets the matching classes', () => {
