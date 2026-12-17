@@ -254,12 +254,12 @@ export class BsDaterangepickerInputDirective
     this._renderer.removeAttribute(this._elRef.nativeElement, 'disabled');
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   registerOnChange(fn: () => void): void {
     this._onChange = fn;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   registerOnTouched(fn: () => void): void {
     this._onTouched = fn;
   }

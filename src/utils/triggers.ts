@@ -162,12 +162,12 @@ export function registerEscClick(renderer: Renderer2,
   }
 
   return renderer.listen('document', 'keyup.esc', (event) => {
-    if (options.target && options.target.contains(event.target)) {
+    if (options.target && keepsEscToItself(options.target, event.target)) {
       return;
     }
     if (
       options.targets &&
-      options.targets.some(target => target.contains(event.target))
+      options.targets.some(target => keepsEscToItself(target, event.target))
     ) {
       return;
     }
@@ -176,4 +176,21 @@ export function registerEscClick(renderer: Renderer2,
       options.hide();
     }
   });
+}
+
+/**
+ * Escape pressed on the element itself is its own to handle (the input of a datepicker hides it on its own),
+ * and so is Escape pressed in a field inside of it, where it belongs to the typing.
+ * Anything else inside, a button that kept the focus after a click, does not hold Escape back
+ */
+function keepsEscToItself(element: HTMLElement, eventTarget: EventTarget | null): boolean {
+  if (element === eventTarget) {
+    return true;
+  }
+
+  if (!(eventTarget instanceof HTMLElement) || !element.contains(eventTarget)) {
+    return false;
+  }
+
+  return eventTarget.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(eventTarget.tagName);
 }
