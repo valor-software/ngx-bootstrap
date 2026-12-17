@@ -134,4 +134,13 @@ export abstract class BsDatepickerAbstractComponent {
   _stopPropagation(event: any): void {
     event.stopPropagation();
   }
+
+  /**
+   * Clicks inside of the picker never reach the document, so nothing takes them for outside clicks.
+   * The listener is native on purpose: a host listener is removed when the component is destroyed,
+   * and selecting a date destroys the popup while its click is still on the way up.
+   */
+  protected _keepClicksInside(host: HTMLElement): void {
+    host.addEventListener('click', this._stopPropagation);
+  }
 }
