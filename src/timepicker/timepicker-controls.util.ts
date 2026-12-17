@@ -118,7 +118,7 @@ export function getControlsValue(
 export function timepickerControls(value: Date | undefined, state: TimepickerComponentState): TimepickerControls {
   const hoursPerDay = 24;
   const hoursPerDayHalf = 12;
-  const { min, max, hourStep, minuteStep, secondsStep, showSeconds } = state;
+  const { min, max, hourStep, minuteStep, secondsStep } = state;
   const res: TimepickerControls = {
     canIncrementHours: true,
     canIncrementMinutes: true,
@@ -135,16 +135,14 @@ export function timepickerControls(value: Date | undefined, state: TimepickerCom
     return res;
   }
 
-  // compare dates
+  // min and max are inclusive, as in isValidLimit: a step landing exactly on a limit is allowed
   if (max) {
     const _newHour = changeTime(value, { hour: hourStep });
-    res.canIncrementHours = max > _newHour && (value.getHours() + hourStep) < hoursPerDay;
+    res.canIncrementHours = max >= _newHour && (value.getHours() + hourStep) < hoursPerDay;
 
     if (!res.canIncrementHours) {
       const _newMinutes = changeTime(value, { minute: minuteStep });
-      res.canIncrementMinutes = showSeconds
-        ? max > _newMinutes
-        : max >= _newMinutes;
+      res.canIncrementMinutes = max >= _newMinutes;
     }
 
     if (!res.canIncrementMinutes) {
@@ -153,19 +151,17 @@ export function timepickerControls(value: Date | undefined, state: TimepickerCom
     }
 
     if (value.getHours() < hoursPerDayHalf) {
-      res.canToggleMeridian = changeTime(value, { hour: hoursPerDayHalf }) < max;
+      res.canToggleMeridian = changeTime(value, { hour: hoursPerDayHalf }) <= max;
     }
   }
 
   if (min) {
     const _newHour = changeTime(value, { hour: -hourStep });
-    res.canDecrementHours = min < _newHour;
+    res.canDecrementHours = min <= _newHour;
 
     if (!res.canDecrementHours) {
       const _newMinutes = changeTime(value, { minute: -minuteStep });
-      res.canDecrementMinutes = showSeconds
-        ? min < _newMinutes
-        : min <= _newMinutes;
+      res.canDecrementMinutes = min <= _newMinutes;
     }
 
     if (!res.canDecrementMinutes) {
@@ -174,7 +170,7 @@ export function timepickerControls(value: Date | undefined, state: TimepickerCom
     }
 
     if (value.getHours() >= hoursPerDayHalf) {
-      res.canToggleMeridian = changeTime(value, { hour: -hoursPerDayHalf }) > min;
+      res.canToggleMeridian = changeTime(value, { hour: -hoursPerDayHalf }) >= min;
     }
   }
 
