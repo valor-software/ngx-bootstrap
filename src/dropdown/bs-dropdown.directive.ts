@@ -25,7 +25,7 @@ import { animateExpand } from 'ngx-bootstrap/utils';
 @Directive({
   selector: '[bsDropdown], [dropdown]',
   exportAs: 'bs-dropdown',
-  providers: [BsDropdownState, ComponentLoaderFactory, BsDropdownConfig],
+  providers: [BsDropdownState, ComponentLoaderFactory],
   standalone: true,
   host: {
     '[class.dropup]': '_dropup',
