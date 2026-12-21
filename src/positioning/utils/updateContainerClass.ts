@@ -80,13 +80,16 @@ export function updateContainerClass(data: Data, renderer?: Renderer2, requested
 /** margin class the popover itself has put on the element, as opposed to the ones of the user */
 function getCurrentMargin(target: HTMLElement, classNames: string[], requestedPlacement?: string): string {
   const appliedMargin = appliedMargins.get(target);
-  if (appliedMargin !== undefined) {
+  // A host binding can replace the class list while the popover stays open.
+  if (appliedMargin && classNames.includes(appliedMargin)) {
     return appliedMargin;
   }
 
   // the container renders the margin of the placement it was created for
   if (requestedPlacement !== undefined) {
-    return checkMargins(toThemePlacement(requestedPlacement) as AvailableBSPositions);
+    const originalMargin = checkMargins(toThemePlacement(requestedPlacement) as AvailableBSPositions);
+
+    return classNames.includes(originalMargin) ? originalMargin : '';
   }
 
   // called without it: other themes than bootstrap 5 set no margin, any found there is of the user

@@ -60,6 +60,20 @@ describe('updateContainerClass', () => {
       expect(classes).not.toContain('me-2');
     });
 
+    it('replaces the original margin after a flipped popover is rendered again', () => {
+      const original = 'popover bs-popover-bottom bottom mt-2 me-2';
+      const target = createTarget(original);
+      target.setAttribute('data-bs-container-class', 'me-2');
+      position(target, 'bottom', 'top');
+
+      target.className = original;
+      const classes = position(target, 'bottom', 'top');
+
+      expect(classes).toContain('mb-2');
+      expect(classes).not.toContain('mt-2');
+      expect(classes).toContain('me-2');
+    });
+
     it('follows the popover there and back again', () => {
       const target = createTarget('popover in popover-bottom bs-popover-bottom bottom mt-2 show');
 
