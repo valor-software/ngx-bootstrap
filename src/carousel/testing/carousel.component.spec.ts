@@ -336,4 +336,28 @@ describe('Component: Carousel', () => {
       .then(() => stableAct(() => next.click()))
       .then(() => expectActiveSlides(element, [true, true, true, false, false, false],fixture.componentInstance._bsVer));
   }));
+
+  describe('next/prev controls under a strict Content-Security-Policy (#6718)', () => {
+    const getControls = (): HTMLAnchorElement[] => Array.from(element.querySelectorAll('a.carousel-control'));
+
+    it('should not carry a javascript: URL', () => {
+      const controls = getControls();
+
+      expect(controls.length).toBe(2);
+      controls.forEach(control => expect(control.getAttribute('href')).not.toMatch(/^\s*javascript:/i));
+    });
+
+    it('should stay links, so they keep keyboard focus and link styling', () => {
+      getControls().forEach(control => expect(control.hasAttribute('href')).toBe(true));
+    });
+
+    it('should not navigate when clicked', () => {
+      getControls().forEach(control => {
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        control.dispatchEvent(click);
+
+        expect(click.defaultPrevented).toBe(true);
+      });
+    });
+  });
 });
