@@ -171,28 +171,18 @@ export class BsDatepickerEffects {
                 complex = yearsCalendarFlagged != null ? { mode: 'year', calendar: yearsCalendarFlagged } : undefined;
               break;
           }
-          if (complex) {
-            calendars[idx] = complex;
+          if (!complex) {
+            // a calendar is not flagged yet: the store is between two queued actions
+            return undefined;
           }
+          calendars[idx] = complex;
         }
         return calendars;
       })
       ).subscribe(complex => {
-        if(complex == null){
-          return;
+        if (complex) {
+          container.complexCalendar.set(complex);
         }
-        if ((container.complexCalendar?? []).length != complex.length) {
-          container.complexCalendar = new Array(complex.length);
-        }
-        complex.forEach((vm, idx) => {
-          if (container.complexCalendar![idx] == null) {
-            container.complexCalendar![idx] = vm;
-          } else {
-            const act = container.complexCalendar![idx];
-            act.mode = vm.mode;
-            act.calendar = vm.calendar;
-          }
-        })
       })
     );
     return this;

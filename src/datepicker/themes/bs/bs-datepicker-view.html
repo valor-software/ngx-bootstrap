@@ -5,7 +5,7 @@
       <!--calendars-->
       <div class="bs-calendar-container" role="application">
         <div class="bs-media-container">
-          @for (state of complexCalendar; track $index; let idx = $index) {
+          @for (state of complexCalendar(); track $index; let idx = $index) {
             <!--days calendar-->
             @if (state.mode === 'day') {
               <bs-days-calendar-view

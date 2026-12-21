@@ -394,10 +394,13 @@ function flagReducer(state: BsDatepickerState): BsDatepickerState {
   const flaggedMonthsCalendar: MonthsCalendarViewModel[] = new Array(calendarCount);
   const yearsCalendarFlagged: YearsCalendarViewModel[] = new Array(calendarCount);
 
+  // CALCULATE, FORMAT and FLAG are queued separately, so the calendar count (viewStates) can be
+  // ahead of the formatted data: FLAG may run after CALCULATE added a calendar and before FORMAT
+  // produced it. A calendar that is not formatted yet is left to the FLAG that follows its FORMAT.
   for(let idx = 0; idx < calendarCount; idx++) {
     const viewState =  (state.viewStates != null && state.viewStates?.length > idx) ? state.viewStates[idx] : state.view;
     const checkedState = viewState.mode;
-    if (state.formattedMonths && checkedState === 'day') {
+    if (checkedState === 'day' && state.formattedMonths?.[idx]) {
       const formattedMonth = state.formattedMonths[idx];
       flaggedMonths[idx] =
         flagDaysCalendar(formattedMonth, {
@@ -417,7 +420,7 @@ function flagReducer(state: BsDatepickerState): BsDatepickerState {
           unlinkedCalendars: state.unlinkedCalendars,
         });
     }
-    if (checkedState === 'month' && state.monthsCalendar) {
+    if (checkedState === 'month' && state.monthsCalendar?.[idx]) {
       const formattedMonth = state.monthsCalendar[idx];
       flaggedMonthsCalendar[idx] = flagMonthsCalendar(formattedMonth, {
           isDisabled: state.isDisabled,
@@ -433,7 +436,7 @@ function flagReducer(state: BsDatepickerState): BsDatepickerState {
           unlinkedCalendars: state.unlinkedCalendars,
         });
     }
-    if (checkedState === 'year' && state.yearsCalendarModel) {
+    if (checkedState === 'year' && state.yearsCalendarModel?.[idx]) {
       const formattedMonth = state.yearsCalendarModel[idx];
       yearsCalendarFlagged[idx] = flagYearsCalendar(formattedMonth, {
         isDisabled: state.isDisabled,

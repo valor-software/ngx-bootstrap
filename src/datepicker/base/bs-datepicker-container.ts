@@ -1,4 +1,5 @@
 // datepicker container component
+import { signal } from '@angular/core';
 import { BsCustomDates } from '../themes/bs/bs-custom-dates-view.component';
 import { BsDatepickerEffects } from '../reducer/bs-datepicker.effects';
 import { Observable, Subscription } from 'rxjs';
@@ -77,7 +78,11 @@ export abstract class BsDatepickerAbstractComponent {
   _daysCalendar$!: Observable<DaysCalendarViewModel[]|undefined>;
   _daysCalendarSub = new Subscription();
 
-  complexCalendar?: ComplexCalendarViewModel[]|undefined;
+  /**
+   * One entry per calendar of the popup. A signal, because the store writes it outside of any
+   * template event: a plain field would leave an open popup stale in a zoneless application.
+   */
+  readonly complexCalendar = signal<ComplexCalendarViewModel[]>([]);
 
   set daysCalendar$(value: Observable<DaysCalendarViewModel[]|undefined>) {
     this._daysCalendar$ = value;
@@ -92,7 +97,7 @@ export abstract class BsDatepickerAbstractComponent {
   }
 
   get showTimePicker(): boolean {
-    return !!this.withTimepicker && !!this.complexCalendar?.some(calendar => calendar.mode === 'day');
+    return !!this.withTimepicker && this.complexCalendar().some(calendar => calendar.mode === 'day');
   }
 
   selectedTime?: Observable<Date[]|undefined>;
