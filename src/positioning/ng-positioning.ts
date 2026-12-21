@@ -26,7 +26,9 @@ export class Positioning {
     appendToBody?: boolean,
     options?: Options
   ): Data | undefined {
-    const chainOfModifiers = [flip, shift, preventOverflow, arrow];
+    // shift runs before flip so flip judges the target where the variation really puts it,
+    // and again after flip because flipping recomputes the offsets without the variation
+    const chainOfModifiers = [shift, flip, shift, preventOverflow, arrow];
     const _position = MapPlacementInToRL[position as keyof typeof MapPlacementInToRL];
     const data = initData(targetElement, hostElement, _position, options);
     if (!data) {
