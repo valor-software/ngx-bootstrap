@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { setTheme } from 'ngx-bootstrap/utils';
 
 import { PositioningService } from '../positioning.service';
 
@@ -38,6 +39,7 @@ describe('PositioningService: DOM writes of an open popup', () => {
   }
 
   beforeEach(() => {
+    setTheme('bs5');
     // jsdom computes no border and margin widths: without them every coordinate is NaN
     document.documentElement.style.cssText = 'border: 0px solid; margin: 0px';
     document.body.style.cssText = 'border: 0px solid; margin: 0px';
@@ -88,13 +90,33 @@ describe('PositioningService: DOM writes of an open popup', () => {
     expect(nextFrame()).toEqual([]);
   });
 
-  it('writes the class of the new placement when the popup is positioned with another one', () => {
+  it.each([
+    ['popover', 'top', 'offsetWidth', 'left'],
+    ['tooltip', 'right', 'offsetHeight', 'top']
+  ] as const)('recenters the %s arrow when only its size changes', (type, placement, dimension, side) => {
+    const arrow = popup.appendChild(document.createElement('div'));
+    arrow.className = 'arrow';
+    let size = 16;
+    Object.defineProperty(popup, dimension, { value: 100 });
+    Object.defineProperty(arrow, dimension, { get: () => size });
+    moveHost(100, 100);
+    open(type, placement, false);
+    expect(arrow.style[side]).toBe('42px');
+
+    size = 40;
+    nextFrame();
+
+    expect(arrow.style[side]).toBe('30px');
+    expect(nextFrame()).toEqual([]);
+  });
+
+  it('updates the Bootstrap 5 placement and margin when the popup changes sides', () => {
     open('popover bs-popover-top top', 'top', false);
 
     service.position({ element: popup, target: host, attachment: 'bottom' });
     nextFrame();
 
-    expect(popup.className).toBe('popover bs-popover-bottom bottom');
+    expect(Array.from(popup.classList).sort()).toEqual(['bottom', 'bs-popover-bottom', 'mt-2', 'popover']);
   });
 
   it('positions again a popup whose class was rendered again without its placement', () => {
