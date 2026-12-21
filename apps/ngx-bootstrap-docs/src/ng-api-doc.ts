@@ -729,6 +729,13 @@ export const ngdoc: any = {
         description: '<p>Positioning of &#39;today&#39; button</p>\n'
       },
       {
+        name: 'unlinkedCalendars',
+        defaultValue: 'false',
+        type: 'boolean | undefined',
+        description:
+          '<p>Allow independent calendar navigation in a date range picker. Calendars are linked by default.</p>\n'
+      },
+      {
         name: 'useUtc',
         defaultValue: 'false',
         type: 'boolean',
@@ -739,12 +746,6 @@ export const ngdoc: any = {
         defaultValue: 'false',
         type: 'boolean',
         description: '<p>Shows timepicker under datepicker</p>\n'
-      },
-      {
-        name: 'unlinkedCalendars',
-        defaultValue: 'false',
-        type: 'boolean',
-        description: '<p>Allow date range picker to switch the calendars separately</p>\n'
       }
     ]
   },
