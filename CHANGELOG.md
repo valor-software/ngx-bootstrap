@@ -1,3 +1,43 @@
+## [22.1.0](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.1...v22.1.0) (2026-12-21)
+
+### Why 22.1.0 and not 22.0.2
+
+This release is a minor one under semantic versioning, for two reasons:
+
+* It adds public API: the `unlinkedCalendars` option of `BsDatepickerConfig`. New, backwards compatible functionality calls for a minor version; a patch may only carry fixes.
+* Several fixes change markup or behaviour that an application can observe (see "Changes you may notice" below). Nothing is removed or renamed and no code change is required, but a patch number would promise a drop-in replacement, and applications that pin with `~22.0.x` should take these on purpose.
+
+`22.1.0` and `22.1.1` were release-candidate numbers only and were never published to npm; everything prepared under them ships as `22.1.0`. The fixes first listed under a `22.1.0` heading on the development branch were already published in `22.0.1` and stay under that entry.
+
+
+### Features
+
+* **datepicker:** add `unlinkedCalendars` to `BsDatepickerConfig` for `bsDaterangepicker`. When `true`, every calendar of the range popup has its own previous/next buttons and its own day/month/year view, and navigating one calendar leaves the others in place; a popup opened with a value shows the end date in the last calendar. Defaults to `false`, which keeps the linked behaviour ([#6778](https://github.com/valor-software/ngx-bootstrap/issues/6778))
+
+
+### Bug Fixes
+
+* **datepicker:** close on Escape while a button inside the popup has the focus; since 22.0.1 the previous/next button keeps the focus after a click and the popup stayed open ([8582678](https://github.com/valor-software/ngx-bootstrap/commit/85826784))
+* **datepicker:** keep the range calendars in one `.bs-media-container`, so a two month range picker stacks below 768px again ([9e8e660](https://github.com/valor-software/ngx-bootstrap/commit/9e8e6600))
+* **modal:** dim the parent modal behind a nested modal: the nested modal and its backdrop are painted above the modal they were opened from ([#6859](https://github.com/valor-software/ngx-bootstrap/issues/6859)) ([e525523](https://github.com/valor-software/ngx-bootstrap/commit/e5255231)), closes [#6771](https://github.com/valor-software/ngx-bootstrap/issues/6771)
+* **modal:** pad the body by the real scrollbar width with Bootstrap 5, so the page no longer shifts when a modal opens ([#6861](https://github.com/valor-software/ngx-bootstrap/issues/6861)) ([629affb](https://github.com/valor-software/ngx-bootstrap/commit/629affb6)), closes [#6737](https://github.com/valor-software/ngx-bootstrap/issues/6737)
+* **popover:** move the margin to the side a flipped popover ends up on; a Bootstrap 5 popover flipped by positioning sat flush against its host ([9004076](https://github.com/valor-software/ngx-bootstrap/commit/9004076b))
+* **positioning:** stop mutating the DOM on every frame while a popup is open, which kept `MutationObserver`s and style recalculation busy for as long as a datepicker, tooltip, popover or dropdown was shown ([#6855](https://github.com/valor-software/ngx-bootstrap/issues/6855)) ([4f52ce5](https://github.com/valor-software/ngx-bootstrap/commit/4f52ce55)), closes [#6782](https://github.com/valor-software/ngx-bootstrap/issues/6782)
+* **positioning:** position an open popup only when its geometry changed ([#6857](https://github.com/valor-software/ngx-bootstrap/issues/6857)) ([1a8a7c3](https://github.com/valor-software/ngx-bootstrap/commit/1a8a7c30))
+* **timepicker:** let the arrows step onto the `min` and `max` limits instead of being disabled one step before them ([#6860](https://github.com/valor-software/ngx-bootstrap/issues/6860)) ([4f3e23f](https://github.com/valor-software/ngx-bootstrap/commit/4f3e23f6)), closes [#6744](https://github.com/valor-software/ngx-bootstrap/issues/6744)
+
+
+### Changes you may notice
+
+None of these needs a code change, but custom CSS or tests that rely on the old markup may need a look:
+
+* **datepicker:** Escape now closes the popup from anywhere inside it except a text field, including when `[outsideClick]` is `false`.
+* **datepicker:** with `withTimepicker`, `.bs-timepicker-in-datepicker-container` is rendered next to `.bs-calendar-container` instead of inside it. The rendered layout is unchanged.
+* **modal:** a nested modal and its backdrop get an inline `z-index` above the parent modal, and a nested modal opened through `BsModalService` may add a second `.modal-backdrop`.
+* **modal:** with Bootstrap 5, `body` gets an inline `padding-right` equal to the scrollbar width while a modal is open.
+* **popover:** the margin class of a Bootstrap 5 popover follows the side it is actually shown on.
+
+
 
 ## [22.0.1](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.0...v22.0.1) (2026-12-09)
 
