@@ -17,7 +17,7 @@ import { NgClass } from '@angular/common';
     templateUrl: './accordion-group.component.html',
     host: {
         class: 'panel',
-        style: 'display: block'
+        '[style.display]': '"block"'
     },
     styleUrls: ['./accordion.scss'],
     standalone: true,

@@ -11,7 +11,7 @@ import { AccordionConfig } from './accordion.config';
         '[attr.aria-multiselectable]': 'closeOthers()',
         role: 'tablist',
         class: 'panel-group',
-        style: 'display: block'
+        '[style.display]': '"block"'
     },
     standalone: true
 })
