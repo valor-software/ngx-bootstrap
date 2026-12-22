@@ -1,14 +1,5 @@
 ## [22.1.0](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.1...v22.1.0) (2026-12-21)
 
-### Why 22.1.0 and not 22.0.2
-
-This release is a minor one under semantic versioning, for two reasons:
-
-* It adds public API: the `unlinkedCalendars` option of `BsDatepickerConfig`. New, backwards compatible functionality calls for a minor version; a patch may only carry fixes.
-* Several fixes change markup or behaviour that an application can observe (see "Changes you may notice" below). Nothing is removed or renamed and no code change is required, but a patch number would promise a drop-in replacement, and applications that pin with `~22.0.x` should take these on purpose.
-
-`22.1.0` and `22.1.1` were release-candidate numbers only and were never published to npm; everything prepared under them ships as `22.1.0`. The fixes first listed under a `22.1.0` heading on the development branch were already published in `22.0.1` and stay under that entry.
-
 
 ### Features
 
