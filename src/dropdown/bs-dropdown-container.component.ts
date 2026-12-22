@@ -22,7 +22,9 @@ import { NgClass } from '@angular/common';
   standalone: true,
   imports: [NgClass],
   host: {
-    style: 'display:block;position: absolute;z-index: 1040'
+    '[style.display]': '"block"',
+    '[style.position]': '"absolute"',
+    '[style.z-index]': '1040'
   },
   template: `
     <div [class.dropup]="direction === 'up'"
