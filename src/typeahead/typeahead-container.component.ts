@@ -33,7 +33,8 @@ import { NgTemplateOutlet } from '@angular/common';
         '[style.height]': `needScrollbar ? guiHeight: 'auto'`,
         '[style.visibility]': `'inherit'`,
         '[class.dropup]': 'dropup',
-        style: 'position: absolute;display: block;',
+        '[style.position]': `'absolute'`,
+        '[style.display]': `'block'`,
         '[attr.role]': `'listbox'`
     },
     styles: [
