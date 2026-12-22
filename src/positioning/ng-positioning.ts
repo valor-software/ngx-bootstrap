@@ -53,7 +53,7 @@ function rectOf(element?: Element | null): string {
 
 /**
  * Everything a positioning pass depends on, read without writing to the DOM: the placement and
- * options, where the host, the offset parent and the host's scroll parent are, how large the
+ * options, where the host, the offset parent and both scroll parents are, how large the
  * positioned element, its arrow, the viewport and the document are, and the class and inline
  * styles the previous pass left on the positioned element.
  */
@@ -69,6 +69,7 @@ function passInputs(host: HTMLElement, target: HTMLElement, placement: string, o
     rectOf(host),
     rectOf(target.offsetParent),
     rectOf(getScrollParent(getParentNode(host))),
+    rectOf(getScrollParent(getParentNode(target))),
     target.offsetWidth,
     target.offsetHeight,
     target.className,

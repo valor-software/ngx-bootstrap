@@ -5,7 +5,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { runInZoneRootIfPresent } from 'ngx-bootstrap/utils';
 
 import { positionElements } from './ng-positioning';
-import { getParentNode, getScrollParent } from './utils';
 
 import { fromEvent, merge, of, animationFrameScheduler, Subject, Observable } from 'rxjs';
 import { Options } from './models';
@@ -49,8 +48,6 @@ export class PositioningService {
   private options?: Options;
   private update$$ = new Subject<null>();
   private positionElements = new Map();
-  /** what each element was positioned from the last time, see `getPositionInputs` */
-  private positionedFrom = new WeakMap<HTMLElement, string>();
   private triggerEvent$?: Observable<number|Event|null>;
   private isDisabled = false;
 
@@ -60,6 +57,7 @@ export class PositioningService {
   ) {
 
     if (isPlatformBrowser(platformId)) {
+      const renderer = rendererFactory.createRenderer(null, null);
       this.triggerEvent$ = merge(
         fromEvent(window, 'scroll', { passive: true }),
         fromEvent(window, 'resize', { passive: true }),
@@ -79,24 +77,13 @@ export class PositioningService {
               const host = _getHtmlElement(positionElement.target);
               const element = _getHtmlElement(positionElement.element);
 
-              // an open element is positioned on every animation frame. When nothing its position is computed
-              // from has changed it is in place already: positioning it again only writes the same classes and
-              // styles, which calls every MutationObserver of the application back on every frame
-              if (host && element) {
-                const positionInputs = getPositionInputs(host, element, positionElement.attachment, this.options);
-                if (this.positionedFrom.get(element) === positionInputs) {
-                  return;
-                }
-                this.positionedFrom.set(element, positionInputs);
-              }
-
               positionElements(
                 host,
                 element,
                 positionElement.attachment,
                 positionElement.appendToBody,
                 this.options,
-                rendererFactory.createRenderer(null, null)
+                renderer
               );
             });
         });
@@ -122,9 +109,6 @@ export class PositioningService {
 
   addPositionElement(options: PositioningOptions): void {
     const element = _getHtmlElement(options.element);
-    if (element) {
-      this.positionedFrom.delete(element);
-    }
     this.positionElements.set(element, options);
   }
 
@@ -139,35 +123,6 @@ export class PositioningService {
   setOptions(options: Options) {
     this.options = options;
   }
-}
-
-/**
- * Everything the position of an element is computed from, as a string to compare two animation frames with:
- * the placement asked for, the boxes of the host, of the element and of what bounds them, the scroll position
- * and the sizes of the window and of the document
- */
-function getPositionInputs(host: HTMLElement, element: HTMLElement, attachment?: string, options?: Options): string {
-  const documentElement = element.ownerDocument.documentElement;
-  const view = element.ownerDocument.defaultView;
-  const boxes = [
-    host,
-    element.offsetParent,
-    getScrollParent(getParentNode(host)),
-    getScrollParent(getParentNode(element))
-  ].map((box?: Element | null) => {
-    const rect = box?.getBoundingClientRect();
-
-    return [rect?.left, rect?.top, rect?.width, rect?.height];
-  });
-
-  return JSON.stringify([
-    attachment,
-    options,
-    boxes,
-    [element.offsetWidth, element.offsetHeight, element.style.cssText, element.className.trim().split(/\s+/)],
-    [view?.innerWidth, view?.innerHeight, view?.pageXOffset, view?.pageYOffset],
-    [documentElement.clientWidth, documentElement.clientHeight, documentElement.scrollWidth, documentElement.scrollHeight]
-  ]);
 }
 
 function _getHtmlElement(element?: HTMLElement | ElementRef | string): HTMLElement | null {

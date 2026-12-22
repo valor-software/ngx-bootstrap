@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, Vie
 
 import { BsDatepickerDirective } from '../bs-datepicker.component';
 import { BsDaterangepickerDirective } from '../bs-daterangepicker.component';
+import { BsDaterangepickerConfig } from '../bs-daterangepicker.config';
 import { BsDatepickerModule } from '../bs-datepicker.module';
 
 @Component({
@@ -61,6 +62,22 @@ describe('daterangepicker popup re-rendering (zoneless)', () => {
     fixture.destroy();
     document.querySelectorAll('bs-datepicker-container, bs-daterangepicker-container')
       .forEach(container => container.remove());
+  });
+
+  it('keeps both calendars linked when a full config omits unlinkedCalendars', async () => {
+    const { unlinkedCalendars, ...previousOptions } = new BsDaterangepickerConfig();
+    expect(unlinkedCalendars).toBe(false);
+    const config: BsDaterangepickerConfig = previousOptions;
+    const picker = fixture.componentInstance.range;
+    picker.bsConfig = config;
+    picker.bsValue = [new Date(2026, 11, 10), new Date(2026, 11, 20)];
+    picker.show();
+    await fixture.whenStable();
+    expect(calendarTitles()).toEqual(['December', '2026', 'January', '2027']);
+
+    document.querySelector<HTMLButtonElement>('bs-days-calendar-view button.previous')?.click();
+    await fixture.whenStable();
+    expect(calendarTitles()).toEqual(['November', '2026', 'December', '2026']);
   });
 
   it('completes a range when the first click grows a one-month popup to two months', async () => {

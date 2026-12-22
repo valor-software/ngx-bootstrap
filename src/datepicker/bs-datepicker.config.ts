@@ -196,7 +196,7 @@ export class BsDatepickerConfig implements DatepickerRenderOptions {
    * */
   keepDatesOutOfRules = false;
   /**
-   * If true calendar views can be changed separately (dateRangePicker only)
+   * Allow independent calendar navigation in a date range picker. Calendars are linked by default.
    */
-  unlinkedCalendars = false;
+  unlinkedCalendars?: boolean = false;
 }
