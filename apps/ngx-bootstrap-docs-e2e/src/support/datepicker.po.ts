@@ -371,7 +371,8 @@ export class DatepickerPo extends BaseComponent {
           .click();
         break;
 
-      case 'month-left' || 'yearInterval-left':
+      case 'month-left':
+      case 'yearInterval-left':
         cy.get(`${baseSelector}>${this.daterangepickerContainer} ${this.datepickerNavView}`)
           .eq(0)
           .find('button')
@@ -379,7 +380,8 @@ export class DatepickerPo extends BaseComponent {
           .click();
         break;
 
-      case 'month-right' || 'yearInterval-right':
+      case 'month-right':
+      case 'yearInterval-right':
         cy.get(`${baseSelector}>${this.daterangepickerContainer} ${this.datepickerNavView}`)
           .eq(1)
           .find('button')
