@@ -15,7 +15,8 @@ import { PlacementForBs5, checkMargins, AvailableBSPositions } from 'ngx-bootstr
         '[class.show]': '!_bsVersions["isBs3"]',
         '[class.bs3]': '_bsVersions["isBs3"]',
         role: 'tooltip',
-        style: 'display:block; position:absolute'
+        '[style.display]': '"block"',
+        '[style.position]': '"absolute"'
     },
     styles: [
         `
