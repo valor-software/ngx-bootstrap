@@ -1,5 +1,5 @@
 import {
-  AfterViewInit, ComponentRef,
+  AfterViewInit, booleanAttribute, ComponentRef,
   Directive, ElementRef, EventEmitter, HostBinding,
   Input, OnChanges, OnDestroy, OnInit,
   Output, Renderer2, SimpleChanges,
@@ -101,6 +101,11 @@ export class BsDaterangepickerDirective
    */
   @Input() isDisabled = false;
   /**
+   * Keeps the host input read-only. Set by a plain `readonly` attribute or a `[readonly]` binding:
+   * the user cannot type in the input, the calendar stays usable (use `isDisabled` to turn that off too)
+   */
+  @Input({ transform: booleanAttribute }) readonly = false;
+  /**
    * Minimum date which is available for selection
    */
   @Input() minDate?: Date;
@@ -131,7 +136,7 @@ export class BsDaterangepickerDirective
   @Output() bsValueChange = new EventEmitter<((Date|undefined)[]|undefined)>();
 
   @HostBinding ('attr.readonly') get isDatepickerReadonly() {
-    return this.isDisabled ? '' : null;
+    return this.isDisabled || this.readonly ? '' : null;
   }
 
   get rangeInputFormat$(): Observable<string> {
