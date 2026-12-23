@@ -1670,4 +1670,33 @@ describe('Component: TimepickerComponent', () => {
     }));
 
   });
+
+  describe('spinner arrows under a strict Content-Security-Policy (#6718)', () => {
+    let arrows: HTMLAnchorElement[];
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TimepickerComponent);
+      fixture.componentRef.setInput('showSeconds', true);
+      fixture.detectChanges();
+      arrows = Array.from(getElements(fixture, 'a.btn')) as HTMLAnchorElement[];
+    });
+
+    it('should not carry a javascript: URL', () => {
+      expect(arrows.length).toBe(6);
+      arrows.forEach(arrow => expect(arrow.getAttribute('href')).not.toMatch(/^\s*javascript:/i));
+    });
+
+    it('should stay links, so they keep keyboard focus and link styling', () => {
+      arrows.forEach(arrow => expect(arrow.hasAttribute('href')).toBe(true));
+    });
+
+    it('should not navigate when clicked', () => {
+      arrows.forEach(arrow => {
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        arrow.dispatchEvent(click);
+
+        expect(click.defaultPrevented).toBe(true);
+      });
+    });
+  });
 });

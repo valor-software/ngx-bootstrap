@@ -275,4 +275,28 @@ describe('Component: Tabs', () => {
     expect(tabItems[1].classList).toContain('otherCustomClass');
     expectActiveTabs(element, [false, true, false, false]);
   });
+
+  describe('tab links under a strict Content-Security-Policy (#6718)', () => {
+    const getLinks = (): HTMLAnchorElement[] => Array.from(getTabTitles(element)) as HTMLAnchorElement[];
+
+    it('should not carry a javascript: URL', () => {
+      const links = getLinks();
+
+      expect(links.length).toBe(4);
+      links.forEach(link => expect(link.getAttribute('href')).not.toMatch(/^\s*javascript:/i));
+    });
+
+    it('should stay links, so they keep keyboard focus and link styling', () => {
+      getLinks().forEach(link => expect(link.hasAttribute('href')).toBe(true));
+    });
+
+    it('should not navigate when clicked', () => {
+      getLinks().forEach(link => {
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        link.dispatchEvent(click);
+
+        expect(click.defaultPrevented).toBe(true);
+      });
+    });
+  });
 });

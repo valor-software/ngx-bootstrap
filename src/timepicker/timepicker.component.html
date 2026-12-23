@@ -1,11 +1,11 @@
 <table>
   <tbody>
-  <tr class="text-center" [hidden]="!showSpinners()">
+  <tr class="text-center" [hidden]="!showSpinners()" (click)="$event.preventDefault()">
     <!-- increment hours button-->
     <td>
       <a class="btn btn-link" [class.disabled]="!canIncrementHours || !isEditable"
          (click)="changeHours(hourStep())"
-         href="javascript:void(0);"
+         href
       ><span class="bs-chevron bs-chevron-up"></span></a>
     </td>
     <!-- divider -->
@@ -17,7 +17,7 @@
       <td>
         <a class="btn btn-link" [class.disabled]="!canIncrementMinutes || !isEditable"
            (click)="changeMinutes(minuteStep())"
-           href="javascript:void(0);"
+           href
         ><span class="bs-chevron bs-chevron-up"></span></a>
       </td>
     }
@@ -30,7 +30,7 @@
       <td>
         <a class="btn btn-link" [class.disabled]="!canIncrementSeconds || !isEditable"
            (click)="changeSeconds(secondsStep())"
-           href="javascript:void(0);"
+           href
         >
           <span class="bs-chevron bs-chevron-up"></span>
         </a>
@@ -115,12 +115,12 @@
       </td>
     }
   </tr>
-  <tr class="text-center" [hidden]="!showSpinners()">
+  <tr class="text-center" [hidden]="!showSpinners()" (click)="$event.preventDefault()">
     <!-- decrement hours button-->
     <td>
       <a class="btn btn-link" [class.disabled]="!canDecrementHours || !isEditable"
          (click)="changeHours(-hourStep())"
-         href="javascript:void(0);"
+         href
       >
         <span class="bs-chevron bs-chevron-down"></span>
       </a>
@@ -134,7 +134,7 @@
       <td>
         <a class="btn btn-link" [class.disabled]="!canDecrementMinutes || !isEditable"
            (click)="changeMinutes(-minuteStep())"
-           href="javascript:void(0);"
+           href
         >
           <span class="bs-chevron bs-chevron-down"></span>
         </a>
@@ -149,7 +149,7 @@
       <td>
         <a class="btn btn-link" [class.disabled]="!canDecrementSeconds || !isEditable"
            (click)="changeSeconds(-secondsStep())"
-           href="javascript:void(0);"
+           href
         >
           <span class="bs-chevron bs-chevron-down"></span>
         </a>
