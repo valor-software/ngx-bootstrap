@@ -195,4 +195,8 @@ export class BsDatepickerConfig implements DatepickerRenderOptions {
    * Allows keep invalid dates in range. Can be used with minDate, maxDate
    * */
   keepDatesOutOfRules = false;
+  /**
+   * Allow independent calendar navigation in a date range picker. Calendars are linked by default.
+   */
+  unlinkedCalendars?: boolean = false;
 }

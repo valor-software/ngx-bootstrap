@@ -10,6 +10,8 @@ import { PlacementForBs5, checkMargins, AvailableBSPositions } from 'ngx-bootstr
     host: {
         '[attr.id]': 'popoverId',
         '[class]': '"popover in popover-" + _side + " " + "bs-popover-" + _side + " " + _side + " " + containerClass + " " + checkMarginNecessity()',
+        // positioning moves the margin class to the side the popover ends up on and has to tell it from a margin given here
+        '[attr.data-bs-container-class]': 'containerClass || null',
         '[class.show]': '!_bsVersions["isBs3"]',
         '[class.bs3]': '_bsVersions["isBs3"]',
         role: 'tooltip',

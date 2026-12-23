@@ -57,6 +57,7 @@ export class PositioningService {
   ) {
 
     if (isPlatformBrowser(platformId)) {
+      const renderer = rendererFactory.createRenderer(null, null);
       this.triggerEvent$ = merge(
         fromEvent(window, 'scroll', { passive: true }),
         fromEvent(window, 'resize', { passive: true }),
@@ -73,13 +74,16 @@ export class PositioningService {
           this.positionElements
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .forEach((positionElement: any) => {
+              const host = _getHtmlElement(positionElement.target);
+              const element = _getHtmlElement(positionElement.element);
+
               positionElements(
-                _getHtmlElement(positionElement.target),
-                _getHtmlElement(positionElement.element),
+                host,
+                element,
                 positionElement.attachment,
                 positionElement.appendToBody,
                 this.options,
-                rendererFactory.createRenderer(null, null)
+                renderer
               );
             });
         });
@@ -104,7 +108,8 @@ export class PositioningService {
   }
 
   addPositionElement(options: PositioningOptions): void {
-    this.positionElements.set(_getHtmlElement(options.element), options);
+    const element = _getHtmlElement(options.element);
+    this.positionElements.set(element, options);
   }
 
   calcPosition(): void {

@@ -1,23 +1,58 @@
-
-## [22.1.0](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.0...v22.1.0) (2026-12-04)
-
-
-### Bug Fixes
-
-* avoid NG0956 by tracking `@for` collections by stable keys ([#6829](https://github.com/valor-software/ngx-bootstrap/issues/6829)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **chronos:** keep startOf/endOf inside the unit across DST transitions ([#6844](https://github.com/valor-software/ngx-bootstrap/issues/6844)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **chronos:** strip RFC 2822 comments in linear time (CVE-2022-31129) ([#6847](https://github.com/valor-software/ngx-bootstrap/issues/6847)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **datepicker:** style the selected range in month and year views ([#6853](https://github.com/valor-software/ngx-bootstrap/issues/6853)) ([8439bb2](https://github.com/valor-software/ngx-bootstrap/commit/8439bb20))
-* **modal:** re-render the dialog when BsModalRef.setClass is called ([#6851](https://github.com/valor-software/ngx-bootstrap/issues/6851)) ([a88d03e](https://github.com/valor-software/ngx-bootstrap/commit/a88d03e4))
-* **popover:** apply placement assigned by the component loader ([#6846](https://github.com/valor-software/ngx-bootstrap/issues/6846)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **popover:** name placement classes after the side only ([#6849](https://github.com/valor-software/ngx-bootstrap/issues/6849)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **popover:** render the id that aria-describedby refers to ([#6848](https://github.com/valor-software/ngx-bootstrap/issues/6848)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
-* **positioning:** bound a popup by its own scroll parent, not its host's ([#6852](https://github.com/valor-software/ngx-bootstrap/issues/6852)) ([a3a66b0](https://github.com/valor-software/ngx-bootstrap/commit/a3a66b01))
+## [22.1.0](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.1...v22.1.0) (2026-12-21)
 
 
 ### Features
 
-* **timepicker:** add inputmode="numeric" to time inputs ([#6845](https://github.com/valor-software/ngx-bootstrap/issues/6845)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **datepicker:** add `unlinkedCalendars` to `BsDatepickerConfig` for `bsDaterangepicker`. When `true`, every calendar of the range popup has its own previous/next buttons and its own day/month/year view, and navigating one calendar leaves the others in place; a popup opened with a value shows the end date in the last calendar. Defaults to `false`, which keeps the linked behaviour ([#6778](https://github.com/valor-software/ngx-bootstrap/issues/6778))
+
+
+### Bug Fixes
+
+* **datepicker:** close on Escape while a button inside the popup has the focus; since 22.0.1 the previous/next button keeps the focus after a click and the popup stayed open ([8582678](https://github.com/valor-software/ngx-bootstrap/commit/85826784))
+* **datepicker:** keep the range calendars in one `.bs-media-container`, so a two month range picker stacks below 768px again ([9e8e660](https://github.com/valor-software/ngx-bootstrap/commit/9e8e6600))
+* **modal:** dim the parent modal behind a nested modal: the nested modal and its backdrop are painted above the modal they were opened from ([#6859](https://github.com/valor-software/ngx-bootstrap/issues/6859)) ([e525523](https://github.com/valor-software/ngx-bootstrap/commit/e5255231)), closes [#6771](https://github.com/valor-software/ngx-bootstrap/issues/6771)
+* **modal:** pad the body by the real scrollbar width with Bootstrap 5, so the page no longer shifts when a modal opens ([#6861](https://github.com/valor-software/ngx-bootstrap/issues/6861)) ([629affb](https://github.com/valor-software/ngx-bootstrap/commit/629affb6)), closes [#6737](https://github.com/valor-software/ngx-bootstrap/issues/6737)
+* **popover:** move the margin to the side a flipped popover ends up on; a Bootstrap 5 popover flipped by positioning sat flush against its host ([9004076](https://github.com/valor-software/ngx-bootstrap/commit/9004076b))
+* **positioning:** stop mutating the DOM on every frame while a popup is open, which kept `MutationObserver`s and style recalculation busy for as long as a datepicker, tooltip, popover or dropdown was shown ([#6855](https://github.com/valor-software/ngx-bootstrap/issues/6855)) ([4f52ce5](https://github.com/valor-software/ngx-bootstrap/commit/4f52ce55)), closes [#6782](https://github.com/valor-software/ngx-bootstrap/issues/6782)
+* **positioning:** position an open popup only when its geometry changed ([#6857](https://github.com/valor-software/ngx-bootstrap/issues/6857)) ([1a8a7c3](https://github.com/valor-software/ngx-bootstrap/commit/1a8a7c30))
+* **timepicker:** let the arrows step onto the `min` and `max` limits instead of being disabled one step before them ([#6860](https://github.com/valor-software/ngx-bootstrap/issues/6860)) ([4f3e23f](https://github.com/valor-software/ngx-bootstrap/commit/4f3e23f6)), closes [#6744](https://github.com/valor-software/ngx-bootstrap/issues/6744)
+
+
+### Changes you may notice
+
+None of these needs a code change, but custom CSS or tests that rely on the old markup may need a look:
+
+* **datepicker:** Escape now closes the popup from anywhere inside it except a text field, including when `[outsideClick]` is `false`.
+* **datepicker:** with `withTimepicker`, `.bs-timepicker-in-datepicker-container` is rendered next to `.bs-calendar-container` instead of inside it. The rendered layout is unchanged.
+* **modal:** a nested modal and its backdrop get an inline `z-index` above the parent modal, and a nested modal opened through `BsModalService` may add a second `.modal-backdrop`.
+* **modal:** with Bootstrap 5, `body` gets an inline `padding-right` equal to the scrollbar width while a modal is open.
+* **popover:** the margin class of a Bootstrap 5 popover follows the side it is actually shown on.
+
+
+
+## [22.0.1](https://github.com/valor-software/ngx-bootstrap/compare/v22.0.0...v22.0.1) (2026-12-09)
+
+
+### Security
+
+* **chronos:** strip RFC 2822 comments in linear time, closing a ReDoS in `parseDate` (CVE-2022-31129). As in moment >= 2.29.4, a string with an unclosed outer `(` is no longer accepted as RFC 2822 ([#6847](https://github.com/valor-software/ngx-bootstrap/issues/6847)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), closes [#6836](https://github.com/valor-software/ngx-bootstrap/issues/6836)
+
+
+### Bug Fixes
+
+* **chronos:** keep `startOf`/`endOf` inside the unit across DST transitions, which fixes datepicker disabled-date checks in zones where DST starts at midnight ([#6844](https://github.com/valor-software/ngx-bootstrap/issues/6844)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), refs [#6841](https://github.com/valor-software/ngx-bootstrap/issues/6841)
+* **datepicker:** style the selected range in month and year views of `bsDaterangepicker` with `minMode` ([#6853](https://github.com/valor-software/ngx-bootstrap/issues/6853)) ([7441c15](https://github.com/valor-software/ngx-bootstrap/commit/7441c15a)), closes [#6790](https://github.com/valor-software/ngx-bootstrap/issues/6790)
+* **datepicker, pagination, typeahead, progressbar, sortable:** avoid NG0956 by tracking `@for` collections by stable keys, so the calendar DOM is no longer rebuilt on every navigation ([#6843](https://github.com/valor-software/ngx-bootstrap/issues/6843)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), closes [#6827](https://github.com/valor-software/ngx-bootstrap/issues/6827)
+* **modal:** re-render the dialog when `BsModalRef.setClass` is called, fixing NG0100 and the class not being applied outside event handlers ([#6851](https://github.com/valor-software/ngx-bootstrap/issues/6851)) ([7441c15](https://github.com/valor-software/ngx-bootstrap/commit/7441c15a)), closes [#6818](https://github.com/valor-software/ngx-bootstrap/issues/6818)
+* **popover:** apply the `placement` assigned by the component loader; non-top popovers were rendered with the top classes since v22.0.0 ([#6846](https://github.com/valor-software/ngx-bootstrap/issues/6846)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), closes [#6838](https://github.com/valor-software/ngx-bootstrap/issues/6838)
+* **popover:** render the id that the trigger's `aria-describedby` refers to ([#6848](https://github.com/valor-software/ngx-bootstrap/issues/6848)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), closes [#6834](https://github.com/valor-software/ngx-bootstrap/issues/6834)
+* **popover:** name placement classes after the side only, so `top start` and `auto` no longer produce stray classes ([#6849](https://github.com/valor-software/ngx-bootstrap/issues/6849)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333))
+* **positioning:** bound a popup by its own scroll parent, not its host's, so a datepicker, tooltip or popover attached to `body` no longer covers its host or leaves the viewport ([#6852](https://github.com/valor-software/ngx-bootstrap/issues/6852)) ([7441c15](https://github.com/valor-software/ngx-bootstrap/commit/7441c15a)), closes [#6795](https://github.com/valor-software/ngx-bootstrap/issues/6795)
+
+
+### Features
+
+* **timepicker:** add `inputmode="numeric"` to the hours, minutes and seconds inputs for a digits-only keypad on mobile ([#6845](https://github.com/valor-software/ngx-bootstrap/issues/6845)) ([c67eb33](https://github.com/valor-software/ngx-bootstrap/commit/c67eb333)), closes [#6799](https://github.com/valor-software/ngx-bootstrap/issues/6799)
 
 
 ## [21.2.0](https://github.com/valor-software/ngx-bootstrap/compare/v21.0.1...v21.2.0) (2025-04-13)
