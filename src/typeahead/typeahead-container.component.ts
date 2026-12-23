@@ -344,6 +344,8 @@ export class TypeaheadContainerComponent implements OnDestroy {
         .replace('px', ''));
       const height = this.typeaheadOptionsInScrollableView * optionHeight;
       this.guiHeight = `${height + ulPaddingTop + ulPaddingBottom}px`;
+      // runs from a timer, so nothing else tells Angular the host height changed
+      this.changeDetectorRef.markForCheck();
     }
 
     this.renderer.setStyle(this.element.nativeElement, 'visibility', 'visible');

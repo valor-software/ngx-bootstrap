@@ -426,6 +426,8 @@ export class TypeaheadDirective implements OnInit, OnDestroy {
       this.changeDetection.markForCheck();
     });
     this.isOpen = true;
+    // matches arrive from a timer or a request, so nothing else tells Angular the aria attributes changed
+    this.changeDetection.markForCheck();
   }
 
   hide(): void {
