@@ -1,4 +1,5 @@
 export { arLocale } from 'ngx-bootstrap/chronos';
+export { azLocale } from 'ngx-bootstrap/chronos';
 export { bgLocale } from 'ngx-bootstrap/chronos';
 export { caLocale } from 'ngx-bootstrap/chronos';
 export { csLocale } from 'ngx-bootstrap/chronos';
