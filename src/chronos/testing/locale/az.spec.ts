@@ -25,6 +25,8 @@ describe('locale: az', () => {
     assertEq(moment([2011, 0, 6]).format('Do'), '6-ncı', '6th');
     assertEq(moment([2011, 0, 10]).format('Do'), '10-uncu', '10th');
     assertEq(moment([2011, 0, 20]).format('Do'), '20-nci', '20th');
+    assertEq(moment([2011, 1, 9]).format('DDDo'), '40-ıncı', '40th day of the year');
+    assertEq(moment([2011, 8, 28]).format('wo'), '40-ıncı', '40th week');
   });
 
   it('relative time', function () {
