@@ -35,6 +35,7 @@ export { endOf, startOf } from './utils/start-end-of';
 export { TimeUnit } from './types';
 
 export { arLocale } from './i18n/ar';
+export { azLocale } from './i18n/az';
 export { bgLocale } from './i18n/bg';
 export { caLocale } from './i18n/ca';
 export { csLocale } from './i18n/cs';
