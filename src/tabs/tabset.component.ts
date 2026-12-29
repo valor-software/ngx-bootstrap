@@ -4,6 +4,7 @@ import { TabDirective } from './tab.directive';
 import { TabsetConfig } from './tabset.config';
 import { NgTranscludeDirective } from './ng-transclude.directive';
 import { NgClass } from '@angular/common';
+import { isRtl } from 'ngx-bootstrap/utils';
 // todo: add active event to tab
 // todo: fix? mixing static and dynamic tabs position tabs in order of creation
 @Component({
@@ -167,7 +168,11 @@ export class TabsetComponent implements OnDestroy {
       return;
     }
 
-    if (event.keyCode === 39 || event.key === 'RightArrow') {
+    const isRightArrow = event.keyCode === 39 || event.key === 'RightArrow';
+    const isLeftArrow = event.keyCode === 37 || event.key === 'LeftArrow';
+    const isRtlLayout = (isRightArrow || isLeftArrow) && isRtl(this.elementRef.nativeElement);
+
+    if (isRtlLayout ? isLeftArrow : isRightArrow) {
       let nextTab: HTMLElement;
       let shift = 1;
 
@@ -182,7 +187,7 @@ export class TabsetComponent implements OnDestroy {
       return;
     }
 
-    if (event.keyCode === 37 || event.key === 'LeftArrow') {
+    if (isRtlLayout ? isRightArrow : isLeftArrow) {
       let previousTab: HTMLElement;
       let shift = 1;
       let i = index;

@@ -198,6 +198,33 @@ describe('Component: Carousel', () => {
     expectActiveSlides(element, [true, false, false, false, false, false],fixture.componentInstance._bsVer);
   });
 
+  describe('arrow keys', () => {
+    const LEFT_ARROW = 37;
+    const RIGHT_ARROW = 39;
+
+    function pressKey(keyCode: number): void {
+      const carousel = element.querySelector('#c1 .carousel') as HTMLElement;
+      carousel.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
+      fixture.detectChanges();
+    }
+
+    it('should show the next slide with the right arrow and the previous one with the left arrow', () => {
+      pressKey(RIGHT_ARROW);
+      expectActiveSlides(element, [false, true, false, false, false, false], context._bsVer);
+      pressKey(LEFT_ARROW);
+      expectActiveSlides(element, [true, false, false, false, false, false], context._bsVer);
+    });
+
+    it('should show the next slide with the left arrow and the previous one with the right arrow in RTL', () => {
+      (element.querySelector('#c1 .carousel') as HTMLElement).style.direction = 'rtl';
+
+      pressKey(LEFT_ARROW);
+      expectActiveSlides(element, [false, true, false, false, false, false], context._bsVer);
+      pressKey(RIGHT_ARROW);
+      expectActiveSlides(element, [true, false, false, false, false, false], context._bsVer);
+    });
+  });
+
   it('should wrap slide changes by default', () => {
     const prev = element.querySelector('a.left');
     const next = element.querySelector('a.right');

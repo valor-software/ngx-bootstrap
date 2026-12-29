@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser, NgStyle } from '@angular/common';
 
-import { LinkedList, getBsVer, IBsVersion } from 'ngx-bootstrap/utils';
+import { LinkedList, getBsVer, IBsVersion, isRtl } from 'ngx-bootstrap/utils';
 import { SlideComponent } from './slide.component';
 import { CarouselConfig } from './carousel.config';
 import { findLastIndex, chunkByNumber, isNumber } from './utils';
@@ -328,13 +328,17 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    if (event.keyCode === 37 || event.key === 'LeftArrow') {
+    const isLeftArrow = event.keyCode === 37 || event.key === 'LeftArrow';
+    const isRightArrow = event.keyCode === 39 || event.key === 'RightArrow';
+    const isRtlLayout = (isLeftArrow || isRightArrow) && isRtl(event.currentTarget as Element | null);
+
+    if (isRtlLayout ? isRightArrow : isLeftArrow) {
       this.previousSlide();
 
       return;
     }
 
-    if (event.keyCode === 39 || event.key === 'RightArrow') {
+    if (isRtlLayout ? isLeftArrow : isRightArrow) {
       this.nextSlide();
 
       return;

@@ -21,6 +21,7 @@ export { Utils } from './utils.class';
 export { window, document } from './facade/browser';
 export { warnOnce }from './warn-once';
 export { runInZoneRootIfPresent } from './zone-root';
+export { isRtl } from './is-rtl';
 export {
   animateExpand,
   onTransitionFinished,

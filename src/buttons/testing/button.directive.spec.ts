@@ -971,6 +971,20 @@ describe('Directive: Buttons', () => {
         expect(getModelValue()).toEqual('Right');
       });
 
+      it('should follow the text direction when left and right arrows are pressed in RTL', () => {
+        radioGroup.style.direction = 'rtl';
+        radioGroup.focus();
+        fixture.detectChanges();
+
+        pressKeyInRadioGroup('ArrowLeft');
+        expect(document.activeElement).toEqual(radioGroup.children[1]);
+        expect(getModelValue()).toEqual('Middle');
+
+        pressKeyInRadioGroup('ArrowRight');
+        expect(document.activeElement).toEqual(radioGroup.children[0]);
+        expect(getModelValue()).toEqual('Left');
+      });
+
       it('should select the previous radio when arrow top is pressed ', () => {
         radioGroup.focus();
         fixture.detectChanges();
