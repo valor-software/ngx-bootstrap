@@ -206,11 +206,11 @@
           position: relative;
 
           &.select-start:before {
-            left: 35%;
+            inset-inline-start: 35%;
           }
 
           &.select-end:before {
-            left: -85%;
+            inset-inline-start: -85%;
           }
         }
 
@@ -237,20 +237,20 @@
           z-index: -1;
           top: 6px;
           bottom: 6px;
-          left: -3px;
-          right: -2px;
+          inset-inline-start: -3px;
+          inset-inline-end: -2px;
           box-sizing: content-box;
           background: transparent;
         }
 
         &.active.select-start + td.active:before {
-          left: -20%;
+          inset-inline-start: -20%;
         }
 
         &:last-child.active:before {
-          border-radius: 0 3px 3px 0;
+          @include end-radius(3px);
           width: 125%;
-          left: -25%;
+          inset-inline-start: -25%;
         }
 
         span[class*="select-"],
@@ -279,12 +279,12 @@
             z-index: 2;
           }
           &.is-highlighted.in-range:before {
-            right: 3px;
-            left: 0;
+            inset-inline-end: 3px;
+            inset-inline-start: 0;
           }
           &.in-range.select-end:before {
-            right: 4px;
-            left: 0;
+            inset-inline-end: 4px;
+            inset-inline-start: 0;
           }
         }
 
@@ -306,8 +306,8 @@
         tr {
           td {
             &:nth-child(2).active:before {
-              border-radius: 3px 0 0 3px;
-              left: 0;
+              @include start-radius(3px);
+              inset-inline-start: 0;
               width: 100%;
             }
           }
@@ -318,7 +318,7 @@
         tr {
           td{
             &:first-child:before {
-              border-radius: 3px 0 0 3px;
+              @include start-radius(3px);
             }
           }
         }
@@ -364,28 +364,28 @@
             &:before {
               top: 0;
               bottom: 0;
-              right: 0;
+              inset-inline-end: 0;
               background: $highlighted;
             }
 
             &.select-end:before {
-              right: 50%;
+              inset-inline-end: 50%;
             }
           }
 
           &:first-child span.in-range:before {
-            left: 0;
-            border-radius: 15px 0 0 15px;
+            inset-inline-start: 0;
+            @include start-radius(15px);
           }
 
           &:last-child span.in-range:before {
-            border-radius: 0 15px 15px 0;
+            @include end-radius(15px);
           }
         }
       }
 
       &.months td:not(:first-child) span.in-range:before {
-        left: -15px;
+        inset-inline-start: -15px;
       }
 
       &.years td {
@@ -395,7 +395,7 @@
         }
 
         &:not(:first-child) span.in-range:before {
-          left: -100%;
+          inset-inline-start: -100%;
         }
       }
     }
@@ -422,7 +422,7 @@
       width: 15px;
       height: 16px;
       display: inline-block;
-      margin-right: 4px;
+      margin-inline-end: 4px;
       vertical-align: text-bottom;
       background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAABMklEQVQoU9VTwW3CQBCcOUgBtEBKSAukAnBKME+wFCAlYIhk8sQlxFABtJAScAsuAPBEewYcxCP8ouxrPDsza61uiVN1o6RNHD4htSCmq49RfO71BvMJqBBkITRf1kmUW49nQRC9h1I5AZlBClaL8aP1fKgOOxCx8aSLs+Q19eZuNO8QmPqJRtDFguy7OAcDbJPs+/BKVPDIPrvD2ZJgWAmVe7O0rI0Vqs1seyWUXpuJoppYCa5L+U++NpNPkr5OE2oMdARsb3gykJT5ydZcL8Z9Ww60nxg2LhjON9li9OwXZzo+xLbp3nC2s9CL2RrueGyVrgwNm8HpsCzZ9EEW6kqXlo1GQe03FzP/7W8Hl0dBtu7Bf7zt6mIwvX1RvzDCm7+q3mAW0Dl/GPdUCeXrZLT9BrDrGkm4qlPvAAAAAElFTkSuQmCC);
     }
@@ -430,10 +430,10 @@
 
   /* .bs-datepicker-multiple */
   &-multiple {
-    border-radius: 4px 0 0 4px;
+    @include start-radius(4px);
 
     & + & {
-      margin-left: 10px;
+      margin-inline-start: 10px;
     }
 
     .bs-datepicker {
@@ -500,7 +500,7 @@
       border: 0;
       margin-bottom: 10px;
       padding: 0 18px;
-      text-align: left;
+      text-align: start;
       transition: 0.3s;
 
       &:hover {
@@ -556,7 +556,7 @@
   &-controls {
     display: inline-block;
     vertical-align: top;
-    margin-right: 10px;
+    margin-inline-end: 10px;
 
     button {
       width: 20px;
@@ -598,7 +598,7 @@
 
     img {
       vertical-align: initial;
-      margin-left: 4px;
+      margin-inline-start: 4px;
     }
   }
 }
@@ -619,7 +619,7 @@ bs-daterangepicker-container {
 
       & + & {
         margin-top: 10px;
-        margin-left: 0;
+        margin-inline-start: 0;
       }
     }
   }
