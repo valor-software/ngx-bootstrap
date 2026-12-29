@@ -9,6 +9,7 @@ import {
   QueryList
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { isRtl } from 'ngx-bootstrap/utils';
 import { ButtonRadioDirective } from './button-radio.directive';
 
 export const RADIO_CONTROL_VALUE_ACCESSOR: Provider = {
@@ -114,6 +115,23 @@ export class ButtonRadioGroupDirective implements ControlValueAccessor {
   }
 
   @HostListener('keydown.ArrowRight', ['$event'])
+  onArrowRight(event: Event) {
+    if (isRtl(event.currentTarget as Element | null)) {
+      this.selectPrevious(event);
+    } else {
+      this.selectNext(event);
+    }
+  }
+
+  @HostListener('keydown.ArrowLeft', ['$event'])
+  onArrowLeft(event: Event) {
+    if (isRtl(event.currentTarget as Element | null)) {
+      this.selectNext(event);
+    } else {
+      this.selectPrevious(event);
+    }
+  }
+
   @HostListener('keydown.ArrowDown', ['$event'])
   selectNext(event: Event) {
     const ke = event as KeyboardEvent;
@@ -123,7 +141,6 @@ export class ButtonRadioGroupDirective implements ControlValueAccessor {
     }
   }
 
-  @HostListener('keydown.ArrowLeft', ['$event'])
   @HostListener('keydown.ArrowUp', ['$event'])
   selectPrevious(event: Event) {
     const ke = event as KeyboardEvent;

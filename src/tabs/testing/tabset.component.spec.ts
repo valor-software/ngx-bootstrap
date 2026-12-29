@@ -252,6 +252,32 @@ describe('Component: Tabs', () => {
     expect(removedArg.heading()).toBe('tab3');
   });
 
+  describe('arrow keys', () => {
+    // tab0, tab1, tab2 (disabled), tab3
+    function pressKeyOnTab(index: number, keyCode: number): number {
+      const tabTitles = Array.from(getTabTitles(element)) as HTMLElement[];
+      tabTitles[index].focus();
+      tabTitles[index].dispatchEvent(new KeyboardEvent('keydown', { keyCode, bubbles: true }));
+
+      return tabTitles.indexOf(document.activeElement as HTMLElement);
+    }
+
+    const LEFT_ARROW = 37;
+    const RIGHT_ARROW = 39;
+
+    it('should move focus to the next tab with the right arrow and to the previous one with the left arrow', () => {
+      expect(pressKeyOnTab(1, RIGHT_ARROW)).toBe(3);
+      expect(pressKeyOnTab(1, LEFT_ARROW)).toBe(0);
+    });
+
+    it('should move focus to the next tab with the left arrow and to the previous one with the right arrow in RTL', () => {
+      (element.querySelector('tabset') as HTMLElement).style.direction = 'rtl';
+
+      expect(pressKeyOnTab(1, LEFT_ARROW)).toBe(3);
+      expect(pressKeyOnTab(1, RIGHT_ARROW)).toBe(0);
+    });
+  });
+
   it('should set class on a tab item through [customClass]', () => {
     const tabItems = getTabItems(element);
 
