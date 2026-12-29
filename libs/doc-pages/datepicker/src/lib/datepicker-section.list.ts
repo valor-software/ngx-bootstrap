@@ -54,6 +54,7 @@ import { DemoDatepickerWithTimepickerComponent } from './demos/with-timepicker/w
 import { DatepickerCloseBehaviorComponent } from './demos/closeBehaviour/datepicker-close-behavior';
 import { KeepDatesOutOfRulesComponent } from './demos/keep-dates-out-of-rules/keep-dates-out-of-rules.component';
 import { UnlinkedCalendarsComponent } from './demos/unlinked-calendar-views/unlinked-calendar-views.component';
+import { DemoDatepickerRtlComponent } from './demos/rtl/rtl';
 
 export const demoComponentContent: ContentSection[] = [
   {
@@ -487,6 +488,14 @@ export const demoComponentContent: ContentSection[] = [
         html: require('!!raw-loader!./demos/unlinked-calendar-views/unlinked-calendar-views.component.html'),
         description: `<p>If you use daterangepicker and don't want the calendars to move together you can set config property <code>unlinkedCalendars</code> to true. Default value is false.</p>`,
         outlet: UnlinkedCalendarsComponent
+      },
+      {
+        title: 'Right-to-left',
+        anchor: 'rtl',
+        component: require('!!raw-loader!./demos/rtl/rtl'),
+        html: require('!!raw-loader!./demos/rtl/rtl.html'),
+        description: `<p>The calendar follows the direction of the page. Set <code>dir="rtl"</code> on the <code>html</code> element or on any parent element to mirror it.</p>`,
+        outlet: DemoDatepickerRtlComponent
       }
     ]
   },
@@ -751,6 +760,11 @@ export const demoComponentContent: ContentSection[] = [
         anchor: 'unlinked-calendar-views',
         outlet: UnlinkedCalendarsComponent
       },
+      {
+        title: 'Right-to-left',
+        anchor: 'rtl-ex',
+        outlet: DemoDatepickerRtlComponent
+      }
     ]
   }
 ];

@@ -1,5 +1,19 @@
 @import 'variables';
 
+/* rounds the corners on the inline-start side only: left in LTR, right in RTL */
+@mixin start-radius($radius) {
+  border-radius: 0;
+  border-start-start-radius: $radius;
+  border-end-start-radius: $radius;
+}
+
+/* rounds the corners on the inline-end side only: right in LTR, left in RTL */
+@mixin end-radius($radius) {
+  border-radius: 0;
+  border-start-end-radius: $radius;
+  border-end-end-radius: $radius;
+}
+
 @mixin theming($name, $color) {
   .theme-#{$name} {
     .bs-datepicker-head {

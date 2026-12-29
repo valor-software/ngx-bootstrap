@@ -46,6 +46,7 @@ import { DemoDatepickerWithTimepickerComponent } from './with-timepicker/with-ti
 import { DatepickerCloseBehaviorComponent } from './closeBehaviour/datepicker-close-behavior';
 import { KeepDatesOutOfRulesComponent } from './keep-dates-out-of-rules/keep-dates-out-of-rules.component';
 import { UnlinkedCalendarsComponent } from './unlinked-calendar-views/unlinked-calendar-views.component';
+import { DemoDatepickerRtlComponent } from './rtl/rtl';
 
 export const DEMO_COMPONENTS = [
   DemoDatePickerAdaptivePositionComponent,
@@ -92,5 +93,6 @@ export const DEMO_COMPONENTS = [
   DemoDatepickerWithTimepickerComponent,
   DatepickerCloseBehaviorComponent,
   KeepDatesOutOfRulesComponent,
-  UnlinkedCalendarsComponent
+  UnlinkedCalendarsComponent,
+  DemoDatepickerRtlComponent
 ];
