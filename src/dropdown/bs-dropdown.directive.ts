@@ -271,7 +271,7 @@ export class BsDropdownDirective implements OnInit, OnDestroy {
         const _placement = this.placement() || (_dropup ? 'top start' : 'bottom start');
 
         // show dropdown
-        this._dropdown
+        const container = this._dropdown
           .attach(BsDropdownContainerComponent)
           .to(this.container())
           .position({ attachment: _placement })
@@ -279,6 +279,15 @@ export class BsDropdownDirective implements OnInit, OnDestroy {
             content: dropdownMenu.templateRef,
             placement: _placement
           });
+
+        // A menu rendered outside the host does not bubble its key events to the directive.
+        if (container && !this._elementRef.nativeElement.contains(container.location.nativeElement)) {
+          for (const key of ['keydown.arrowDown', 'keydown.arrowUp']) {
+            container.onDestroy(this._renderer.listen(container.location.nativeElement, key, event => {
+              this.navigationClick(event);
+            }));
+          }
+        }
 
         this._state.isOpenChange.emit(true);
       })
@@ -335,35 +344,30 @@ export class BsDropdownDirective implements OnInit, OnDestroy {
   @HostListener('keydown.arrowDown', ['$event'])
   @HostListener('keydown.arrowUp', ['$event'])
   navigationClick(event: Event): void {
-    const ke = event as KeyboardEvent;
-    const ref = this._elementRef.nativeElement.querySelector('.dropdown-menu');
-
-    if (!ref) {
+    if (!this.isOpen || event.defaultPrevented) {
       return;
     }
 
-    const firstActive = this._elementRef.nativeElement.ownerDocument.activeElement;
-    const allRef = ref.querySelectorAll('.dropdown-item');
-    switch (ke.keyCode) {
-      case 38:
-        if (this._state.counts > 0) {
-          allRef[--this._state.counts].focus();
-        }
-        break;
-      case 40:
-        if (this._state.counts + 1 < allRef.length) {
-          if (firstActive.classList !== allRef[this._state.counts].classList) {
-            allRef[this._state.counts].focus();
-          } else {
-            allRef[++this._state.counts].focus();
-          }
-        }
-        break;
-      default:
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) {
+      return;
     }
-    if ('preventDefault' in ke) {
-      ke.preventDefault();
+
+    const host: HTMLElement = this._dropdown._componentRef?.location.nativeElement ?? this._elementRef.nativeElement;
+    const menu = host.querySelector('.dropdown-menu');
+    if (!menu) {
+      return;
     }
+
+    // Tab and pointer navigation can move focus between arrow key presses.
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item'));
+    const current = items.findIndex(item => item === menu.ownerDocument.activeElement);
+    const next = current + ((event as KeyboardEvent).key === 'ArrowDown' ? 1 : -1);
+    if (items[next]) {
+      this._state.counts = next;
+      items[next].focus();
+    }
+    event.preventDefault();
   }
 
   ngOnDestroy(): void {
