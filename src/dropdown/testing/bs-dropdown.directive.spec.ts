@@ -26,16 +26,16 @@ class TestDropdownComponent {
 }
 
 const defaultHtml = `
-  <div dropdown [isDisabled]="isDisabled"
+  <div dropdown [container]="container" [isDisabled]="isDisabled"
                 [dropup]="dropup"
                 (isOpenChange)="isOpenChangeValue = true"
                 [(isOpen)]="isOpen"
                 [insideClick]="insideClick"
                 [autoClose]="autoClose">
     <button aria-expanded="false" dropdownToggle class="dropdown-toggle">Dropdown</button>
-    <ul *dropdownMenu>
-      <li><a href="#">One</a></li>
-      <li><a href="#">Two</a></li>
+    <ul *dropdownMenu class="dropdown-menu">
+      <li><a href="#" class="dropdown-item">One</a></li>
+      <li><a href="#" class="dropdown-item">Two</a></li>
       <li>Three</li>
     </ul>
   </div>
@@ -328,17 +328,53 @@ describe('Directive: Dropdown', () => {
     expect(element.querySelector('[dropdownToggle]')?.getAttribute('disabled')).toEqual('true');
   }));
 
-  it('should open if container is body', () => {
+  it('should open if container is body', fakeAsync(() => {
     context.container = 'body';
     fixture.detectChanges();
-    expect(element.querySelector('[dropdown]')?.classList).not.toContain('open');
+    element.querySelector('button')?.click();
+    tick();
+    fixture.detectChanges();
+    expect(document.body.querySelector('bs-dropdown-container .dropdown-menu')).toBeTruthy();
     element.querySelector('button')?.click();
     fixture.detectChanges();
-    expect(element.querySelector('[dropdown]')?.classList).toContain('open');
-    element.querySelector('button')?.click();
-    fixture.detectChanges();
-    expect(element.querySelector('[dropdown]')?.classList).not.toContain('open');
-  });
+    expect(document.body.querySelector('bs-dropdown-container')).toBeNull();
+  }));
+
+  for (const container of ['', 'body']) {
+    it(`should navigate from the focused item after Tab and re-entry (${container || 'inline'})`, fakeAsync(() => {
+      context.container = container;
+      fixture.detectChanges();
+      const toggle = element.querySelector('button') as HTMLButtonElement;
+      toggle.click();
+      tick();
+      fixture.detectChanges();
+
+      const menu = document.querySelector('.dropdown-menu') as HTMLElement;
+      const items = menu.querySelectorAll<HTMLElement>('.dropdown-item');
+      const press = (target: HTMLElement, key: string) => {
+        target.dispatchEvent(new KeyboardEvent('keydown', {
+          key, keyCode: key === 'ArrowDown' ? 40 : 38, bubbles: true, cancelable: true
+        }));
+      };
+
+      toggle.focus();
+      press(toggle, 'ArrowDown');
+      expect(document.activeElement).toBe(items[0]);
+
+      // Tab changes focus without sending an arrow key to the dropdown.
+      items[1].focus();
+      press(items[1], 'ArrowUp');
+      expect(document.activeElement).toBe(items[0]);
+      press(items[0], 'ArrowDown');
+      expect(document.activeElement).toBe(items[1]);
+
+      toggle.focus();
+      press(toggle, 'ArrowDown');
+      expect(document.activeElement).toBe(items[0]);
+      toggle.click();
+      tick();
+    }));
+  }
 
   it('should open if isBs3 method return true', fakeAsync(() => {
     context.placement = 'bottom';
