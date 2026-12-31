@@ -341,6 +341,30 @@ describe('Directive: Dropdown', () => {
   }));
 
   for (const container of ['', 'body']) {
+    it(`should leave arrow keys to form controls (${container || 'inline'})`, fakeAsync(() => {
+      context.container = container;
+      fixture.detectChanges();
+      element.querySelector('button')?.click();
+      tick();
+      fixture.detectChanges();
+
+      const menu = document.querySelector('.dropdown-menu') as HTMLElement;
+      const input = document.createElement('input');
+      input.type = 'number';
+      for (const control of [input, document.createElement('textarea'), document.createElement('select')]) {
+        menu.appendChild(control);
+        control.focus();
+        for (const key of ['ArrowDown', 'ArrowUp']) {
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+          control.dispatchEvent(event);
+          expect(event.defaultPrevented).toBe(false);
+          expect(document.activeElement).toBe(control);
+        }
+      }
+      element.querySelector('button')?.click();
+      tick();
+    }));
+
     it(`should navigate from the focused item after Tab and re-entry (${container || 'inline'})`, fakeAsync(() => {
       context.container = container;
       fixture.detectChanges();

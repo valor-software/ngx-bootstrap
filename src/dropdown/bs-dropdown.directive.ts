@@ -348,6 +348,11 @@ export class BsDropdownDirective implements OnInit, OnDestroy {
       return;
     }
 
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) {
+      return;
+    }
+
     const host: HTMLElement = this._dropdown._componentRef?.location.nativeElement ?? this._elementRef.nativeElement;
     const menu = host.querySelector('.dropdown-menu');
     if (!menu) {
