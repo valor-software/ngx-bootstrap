@@ -18,13 +18,14 @@ export function utcAsLocal(date) {
     return null;
   }
 
-  return new Date(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
+  // The multi-argument Date constructor maps years 0–99 to 1900–1999.
+  const local = new Date(0);
+  local.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  local.setHours(
     date.getUTCHours(),
     date.getUTCMinutes(),
     date.getUTCSeconds(),
     date.getUTCMilliseconds()
   );
+  return local;
 }
