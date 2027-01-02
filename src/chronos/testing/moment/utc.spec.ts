@@ -4,7 +4,7 @@ import { utcAsLocal } from '../../create/local';
 
 describe('utcAsLocal', () => {
   it('preserves early years and leap days when converting UTC fields to local time', () => {
-    for (const iso of ['0000-02-29T12:34:56.789Z', '0099-12-31T12:34:56.789Z']) {
+    for (const iso of ['0000-02-29T12:34:56.789Z', '0099-12-31T12:34:56.789Z', '1946-04-06T12:34:56.789Z']) {
       const utc = new Date(iso);
       const local = utcAsLocal(utc);
       expect(local.getFullYear()).toBe(utc.getUTCFullYear());

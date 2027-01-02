@@ -18,14 +18,20 @@ export function utcAsLocal(date) {
     return null;
   }
 
-  // The multi-argument Date constructor maps years 0–99 to 1900–1999.
-  const local = new Date(0);
-  local.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  local.setHours(
+  const year = date.getUTCFullYear();
+  const earlyYear = year >= 0 && year < 100;
+  // Skip the constructor's 1900 offset using a full Gregorian leap-year cycle.
+  const local = new Date(
+    earlyYear ? year + 400 : year,
+    date.getUTCMonth(),
+    date.getUTCDate(),
     date.getUTCHours(),
     date.getUTCMinutes(),
     date.getUTCSeconds(),
     date.getUTCMilliseconds()
   );
+  if (earlyYear) {
+    local.setFullYear(year);
+  }
   return local;
 }
