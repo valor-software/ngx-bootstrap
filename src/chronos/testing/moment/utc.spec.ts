@@ -1,5 +1,21 @@
 import { assertEq, assertDeepEq, assertOk } from '../test-helpers';
 import { moment } from '../chain';
+import { utcAsLocal } from '../../create/local';
+
+describe('utcAsLocal', () => {
+  it('preserves early years and leap days when converting UTC fields to local time', () => {
+    for (const iso of ['0000-02-29T12:34:56.789Z', '0099-12-31T12:34:56.789Z', '1946-04-06T12:34:56.789Z']) {
+      const utc = new Date(iso);
+      const local = utcAsLocal(utc);
+      expect(local.getFullYear()).toBe(utc.getUTCFullYear());
+      expect(local.getMonth()).toBe(utc.getUTCMonth());
+      expect(local.getDate()).toBe(utc.getUTCDate());
+      expect([local.getHours(), local.getMinutes(), local.getSeconds(), local.getMilliseconds()])
+        .toEqual([12, 34, 56, 789]);
+      expect(utc.toISOString()).toBe(iso);
+    }
+  });
+});
 
 describe('utc', () => {
 

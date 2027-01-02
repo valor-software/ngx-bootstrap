@@ -18,8 +18,11 @@ export function utcAsLocal(date) {
     return null;
   }
 
-  return new Date(
-    date.getUTCFullYear(),
+  const year = date.getUTCFullYear();
+  const earlyYear = year >= 0 && year < 100;
+  // Skip the constructor's 1900 offset using a full Gregorian leap-year cycle.
+  const local = new Date(
+    earlyYear ? year + 400 : year,
     date.getUTCMonth(),
     date.getUTCDate(),
     date.getUTCHours(),
@@ -27,4 +30,8 @@ export function utcAsLocal(date) {
     date.getUTCSeconds(),
     date.getUTCMilliseconds()
   );
+  if (earlyYear) {
+    local.setFullYear(year);
+  }
+  return local;
 }
